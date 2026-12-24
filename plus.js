@@ -6,7 +6,7 @@ const X=()=>{const s=Z.S;s.x??={};s.x.set??={};s.x.id??=Math.random().toString(3
  if(!s.x.v){s.x.v=1;if(!s.x.jr?.net)delete s.x.jr;delete s.x.set.jr}
  // Coinche : les enchères de 5 en 5 remplacent celles de 10 en 10 par défaut
  if(s.x.v<2){s.x.v=2;if(s.x.set.coin?.pas===10)s.x.set.coin.pas=5}return s.x};
-const DEF={bingo:{th:"parc",c:4},miss:{n:4},pim:{tel:"one",n:4,h:1,mis:1},coin:{tel:"one",h:1,duo:1,but:1000,ann:1,anc:1,pas:5,sa:1},scr:{tel:"one",n:2,h:1,lv:2},jr:{tel:"one",n:2,h:1,lv:2},che:{tel:"one",n:3,h:1,nv:1,lv:2,nm:2,ch:1}};
+const DEF={bingo:{th:"parc",c:4},miss:{n:4},pim:{tel:"one",n:4,h:1,mis:1},coin:{tel:"one",h:1,duo:1,but:1000,ann:1,anc:1,pas:5,sa:1,aide:0},scr:{tel:"one",n:2,h:1,lv:2},jr:{tel:"one",n:2,h:1,lv:2},che:{tel:"one",n:3,h:1,nv:1,lv:2,nm:2,ch:1}};
 const st=g=>X().set[g]={...DEF[g],...X().set[g]};
 const IDS=Object.keys(DEF),li=s=>s.trim().split("\n").map(x=>x.trim()).filter(Boolean);
 
@@ -189,6 +189,12 @@ body[data-g=miss]{--bg:#2b2733;--ink:#fff;--soft:#423c50;--on:#ffc629;--onink:#2
 .ml{display:grid;gap:6px;margin:0;padding:0;list-style:none;font-size:16px;line-height:1.35}
 .bg{display:grid;gap:6px}.bg button{aspect-ratio:1;padding:5px;font-size:clamp(11px,3.3vw,16px);line-height:1.15;overflow-wrap:anywhere;hyphens:auto;border-radius:12px;background:#ffffffc0;color:#2f1440}.bg .on{background:#2f1440!important;color:#fff!important}.bg .ln{background:#c7361f!important;color:#fff!important}
 .alp{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.alp button{padding:0}
+.tut{display:grid;gap:10px;font-size:18px}.tut h3{font-size:27px}.tut ul,.tut ol{margin:0;padding-left:22px;display:grid;gap:8px}
+.tt{padding:8px;gap:4px}.tt .pc.sm,.tt .v{width:43px;height:56px}.tt .pc.sm{font-size:18px;padding:4px 5px}.tt .pl{gap:3px}.tt .t{padding:1px 8px}
+.tuf{background:#fff;color:#2f1440;border-radius:16px;padding:12px 14px;line-height:1.4;border-left:8px solid #c7361f}.tuf.ok{border-color:#19a05c}
+.tul{display:flex;gap:14px;align-items:center;text-align:left;font-weight:600;line-height:1.25;min-height:62px}.tul .big{flex:0 0 40px;height:40px;border-radius:12px;background:#ffffff1f;display:grid;place-items:center;font-size:22px}.tul.ok .big{background:#ffc629;color:#2f1440}
+.tue{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;background:var(--soft);border-radius:16px;padding:10px 6px;text-align:center}.tue div{display:grid;gap:4px;justify-items:center}.tue .pc{width:100%;max-width:50px;height:60px;padding:5px 4px;font-size:18px}
+.tum{display:flex;gap:5px;align-items:flex-start;height:104px}.tum b{flex:1;background:var(--soft);border-radius:9px 9px 0 0;text-align:center;padding:7px 0;align-self:stretch}.tum b:nth-child(n+3){opacity:.9}
 .lig{font-weight:600;text-align:center}.cat{font-size:24px;margin-top:10px}
 @media(max-width:380px){.pc{width:56px}}
 `;document.head.append(css);
@@ -263,7 +269,7 @@ V.xset=()=>{const g=X().g,o=st(g);let h=top(NG[g]);
  if(WEB)h+=fs("Téléphones",xs(g,"tel",[["one","Un seul"],["new","Chacun le sien"]],"q"));const nu=WEB&&o.tel==="new";
  if(g!=="coin")h+=fs(nu?"Places à table":"Joueurs, ordinateur compris",xs(g,"n",range(g==="pim"?3:2,g==="pim"?8:4),"n"));const nm=g==="coin"?4:o.n;
  if(!nu)h+=fs("Humains à cette table",xs(g,"h",range(1,nm).map(([i])=>[i,i===1?"1":i]),"n"))+`<p>${o.h===1?"Tu joues contre l'ordinateur"+(g==="coin"?", avec un partenaire robot":"")+".":(g==="che"?"Posez le téléphone au milieu : chacun a son buzzer":"Vous vous passez le téléphone")+(o.h<nm?", et l'ordinateur complète.":".")}</p>`;
- if(g==="coin"){if(!nu&&o.h===2)h+=fs("Vous êtes",xs(g,"duo",[[1,"Partenaires"],[0,"Adversaires"]],"q"));h+=fs("Partie en",xs(g,"but",[[500,"500"],[1000,"1000"],[2000,"2000"]]))+`<details ${U.det?"open":""} data-det><summary style="font-weight:800;min-height:44px;cursor:pointer">Règles de la table</summary><div style="display:grid;gap:14px">${fs("Enchères",xs(g,"pas",[[5,"82, 85, 90…"],[10,"82, 90, 100…"],[1,"Au point près"]]))}${fs("Tierces, cinquantes, cents, carrés",xs(g,"ann",[[1,"Avec"],[0,"Sans"]],"q"))}${o.ann?fs("Les annonces aident à faire le contrat",xs(g,"anc",[[1,"Oui"],[0,"Non"]],"q")):""}${fs("Sans-atout",xs(g,"sa",[[1,"Autorisé"],[0,"Non"]],"q"))}</div></details>`}
+ if(g==="coin"){h=h.replace("</h2><button data-a=\"rules\">Règles</button></div>",x=>x+`<button data-a="tuto" style="background:#fff;color:#14284b">Apprendre à jouer, pas à pas</button>`);if(!nu&&o.h===2)h+=fs("Vous êtes",xs(g,"duo",[[1,"Partenaires"],[0,"Adversaires"]],"q"));h+=fs("Partie en",xs(g,"but",[[500,"500"],[1000,"1000"],[2000,"2000"]]))+fs("Conseils pour débutants, sur ce téléphone",xs(g,"aide",[[0,"Non"],[1,"Oui"]],"q"))+`<details ${U.det?"open":""} data-det><summary style="font-weight:800;min-height:44px;cursor:pointer">Règles de la table</summary><div style="display:grid;gap:14px">${fs("Enchères",xs(g,"pas",[[5,"82, 85, 90…"],[10,"82, 90, 100…"],[1,"Au point près"]]))}${fs("Tierces, cinquantes, cents, carrés",xs(g,"ann",[[1,"Avec"],[0,"Sans"]],"q"))}${o.ann?fs("Les annonces aident à faire le contrat",xs(g,"anc",[[1,"Oui"],[0,"Non"]],"q")):""}${fs("Sans-atout",xs(g,"sa",[[1,"Autorisé"],[0,"Non"]],"q"))}</div></details>`}
  if(g==="pim")h+=fs("Missions",xs(g,"mis",[[1,"Une par manche"],[0,"Sans, pour apprendre"]],"q"));
  if(g==="che")h+=fs("Questions et mots",xs(g,"nv",[[1,"Dès 10 ans"],[2,"Plus difficiles"]],"q"));
  if(["scr","jr","che"].includes(g)&&(nu||o.h<o.n))h+=fs("Niveau de l'ordinateur",xs(g,"lv",[[1,"Facile"],[2,g==="jr"?"À ton niveau":"Moyen"],[3,g==="scr"?"Expert":"Fort"]]));
@@ -297,9 +303,20 @@ V.coin=()=>{const Q=cur();if(!Q)return top(NG.coin)+go("Nouvelle partie","xnew")
  if(T.ph!=="bid")h+=`<div class="row" style="flex-wrap:nowrap"><p style="flex:2">Plis : ${T.lev[E]} à ${T.lev[1-E]}, points : ${T.pts[E]} à ${T.pts[1-E]}</p>${T.der?`<button data-a="xder">${U.der?"Retour":"Dernier pli"}</button>`:""}</div>`;
  if(!me)return h;const my=T.h[m],moiJ=t===m;
  if(T.ph==="bid"&&moiJ){const mn=C.min(T),pe=C.ok(T,m,{b:"x"});U.b=Math.max(U.b||0,mn);if(U.t==null)U.t=k&&(k.s&1)===(m&1)?k.t:-1;const mont=mn<500;
-  h+=`<div class="main" ${larg(my.length)}>${tri(my,U.t>=0?U.t:null).map(c=>mainC(c,true)).join("")}</div>`+(mont?`<div class="step"><button data-a="xb" data-v="-1" aria-label="Moins" ${U.b<=mn?"disabled":""}>−</button><span>${U.b}</span><button data-a="xb" data-v="1" aria-label="Plus">+</button></div><div class="co">${[0,1,3,2].map(s=>`<button data-a="xt" data-v="${s}" class="${s===1||s===2?"r":""} ${U.t===s?"on":""}" aria-pressed="${U.t===s}" aria-label="${C.NCOUL[s]}">${C.COUL[s]}\uFE0E</button>`).join("")}<button data-a="xt" data-v="4" class="${U.t===4?"on":""}" aria-pressed="${U.t===4}" ${T.sa?"":"disabled"}>Sans atout</button></div>`:"")+`<div class="two">${mont?`<button class="go" data-a="xbid" ${U.t<0?"disabled":""}>${U.t<0?"Choisis l'atout":`Dire ${U.b} ${U.t===4?"SA":C.COUL[U.t]+"\uFE0E"}`}</button>`:""}<button class="${mont?"":"go"}" style="min-height:62px;font-size:20px" data-a="xpas">Je passe</button>${mont?`<button data-a="xcap" ${U.t<0?"disabled":""}>Capot</button>`:""}${pe?`<button data-a="xcoin" style="background:#c7361f;color:#fff">${k.x>1?"Surcoincher":"Coincher"}</button>`:""}</div>`;return h}
+  h+=conseil(Q,m)+`<div class="main" ${larg(my.length)}>${tri(my,U.t>=0?U.t:null).map(c=>mainC(c,true)).join("")}</div>`+(mont?`<div class="step"><button data-a="xb" data-v="-1" aria-label="Moins" ${U.b<=mn?"disabled":""}>−</button><span>${U.b}</span><button data-a="xb" data-v="1" aria-label="Plus">+</button></div><div class="co">${[0,1,3,2].map(s=>`<button data-a="xt" data-v="${s}" class="${s===1||s===2?"r":""} ${U.t===s?"on":""}" aria-pressed="${U.t===s}" aria-label="${C.NCOUL[s]}">${C.COUL[s]}\uFE0E</button>`).join("")}<button data-a="xt" data-v="4" class="${U.t===4?"on":""}" aria-pressed="${U.t===4}" ${T.sa?"":"disabled"}>Sans atout</button></div>`:"")+`<div class="two">${mont?`<button class="go" data-a="xbid" ${U.t<0?"disabled":""}>${U.t<0?"Choisis l'atout":`Dire ${U.b} ${U.t===4?"SA":C.COUL[U.t]+"\uFE0E"}`}</button>`:""}<button class="${mont?"":"go"}" style="min-height:62px;font-size:20px" data-a="xpas">Je passe</button>${mont?`<button data-a="xcap" ${U.t<0?"disabled":""}>Capot</button>`:""}${pe?`<button data-a="xcoin" style="background:#c7361f;color:#fff">${k.x>1?"Surcoincher":"Coincher"}</button>`:""}</div>`;return h}
  const ok=T.ph==="play"&&moiJ?C.permis(my,T.pli,k.t,m):null;
+ if(ok)h+=conseil(Q,m);
  h+=`<p class="lig" role="status">${T.ph==="bid"?`${nom(Q,t)} réfléchit…`:T.ph==="pli"?`${nom(Q,T.gp)} ${nom(Q,T.gp)==="Toi"?"ramasses":"ramasse"} le pli`:moiJ?"À toi de jouer":`Au tour de ${nom(Q,t)}`}</p><div class="main" ${larg(my.length)}>${tri(my,k?.t).map(c=>mainC(c,ok?ok.includes(c):true,ok)).join("")}</div>`;return h};
+// Pourquoi ces cartes et pas les autres : même règles que C.permis, en une phrase
+const deR=c=>["du 7","du 8","du 9","du 10","du valet","de la dame","du roi","de l'as"][c&7];
+const raison=(h,pli,t,s)=>{if(!pli.length)return"Tu entames : joue la carte que tu veux.";const l=pli[0].c>>3,n=C.NCOUL[l],L=C.permis(h,pli,t,s),b=C.best(pli,t),plus=L.every(c=>C.fo(c,t,l)>C.fo(b.c,t,l)),mate=(b.s&1)===(s&1);
+ if(h.some(c=>c>>3===l))return l!==t?`Tu as du ${n} : tu dois en fournir.`:plus?`On joue atout : tu dois monter au-dessus ${deR(b.c)}${mate?", même s'il est à ton partenaire":""}.`:"On joue atout : tu dois en fournir, mais tu ne peux pas monter.";
+ if(mate)return`Tu n'as pas de ${n}, et ton partenaire tient le pli : joue ce que tu veux. Une carte qui vaut cher lui rapporte.`;
+ if(t===4||!h.some(c=>c>>3===t))return`Tu n'as ${t===4?`pas de ${n}`:`ni ${n} ni atout`} : joue ce que tu veux, plutôt une carte sans valeur.`;
+ if(b.c>>3===t)return plus?`Un adversaire a coupé : tu dois surcouper, au-dessus ${deR(b.c)}.`:"Un adversaire a coupé et tu ne peux pas passer au-dessus : joue ce que tu veux.";
+ return`Tu n'as pas de ${n}, et un adversaire tient le pli : tu dois couper avec un atout.`};
+const conseil=(Q,m)=>{if(!st("coin").aide)return"";const T=Q.T,k=T.ct,bid=T.ph==="bid",t=bid?(!k?"Tu peux parler à partir de 82, ou passer.":k.cap?"Après un capot, tu peux seulement passer ou coincher.":`Pour parler, dis au moins ${C.min(T)}. Sinon, passe.`):raison(T.h[m],T.pli,k.t,m);
+ return`<div class="info" style="padding:10px 14px"><p>${t}</p>${U.con?.v===Q.v?`<p><b>${U.con.t}</b></p>`:`<button data-a="xcon" style="background:#ffffff1c">Que ferait l'ordinateur ?</button>`}</div>`};
 const mise=b=>b.b==="p"?"Passe":b.b==="x"?"Coinche !":b.b==="cap"?"Capot "+(b.t===4?"SA":C.COUL[b.t]+"\uFE0E"):b.b+" "+(b.t===4?"SA":C.COUL[b.t]+"\uFE0E");
 const mainC=(c,ok,act)=>`<button class="pc ${rouge(c)?"r":""}" data-a="xc" data-v="${c}" ${ok?"":"disabled"} ${act?"":"tabindex=-1"} aria-label="${NR[c&7]} de ${C.NCOUL[c>>3]}"><span>${C.RANG[c&7]}<small>${C.COUL[c>>3]}\uFE0E</small></span></button>`;
 
@@ -416,6 +433,7 @@ Object.assign(A,{
  xjok(v){const m=moi(cur());U.jok=0;if(v!=="")joue(m,{c:0,v:+v})},xdon(){const[,T,m]=mpos(),a={don:P.M(T).sw===9?"ok":U.sel};U.sel=[];joue(m,a);return 1},xpar(v){joue(moi(cur()),{b:+v});return 1},
  xb(v){const T=cur().T;const e=T.pas;U.b=+v>0?Math.floor(U.b/e)*e+e:Math.ceil(U.b/e)*e-e;U.b=Math.min(500,Math.max(C.min(T),U.b))},xt(v){U.t=+v},
  xbid(){const a={b:U.b,t:U.t};U={};joue(moi(cur()),a);return 1},xpas(){U={};joue(moi(cur()),{b:"p"});return 1},xcap(){const a={b:"cap",t:U.t};U={};joue(moi(cur()),a);return 1},xcoin(){U={};joue(moi(cur()),{b:"x"});return 1},xder(){U.der=!U.der},
+ xcon(){const[Q,T,m]=mpos(),a=C.bot(T,m);U.con={v:Q.v,t:a.c!=null?`Il jouerait ${["le 7","le 8","le 9","le 10","le valet","la dame","le roi","l'as"][a.c&7]} de ${C.NCOUL[a.c>>3]}.`:a.b==="p"?"Il passerait.":a.b==="x"?"Il coincherait.":`Il dirait ${mise(a)}.`}},
  // lettres
  xp(v){const[Q,T,m]=mpos(),p=+v,N=L.cfg(T).N;if(m<0||T.ph!=="play")return 1;U.ps??=[];const q=U.ps.find(x=>x.p===p);if(q){U.ps=U.ps.filter(x=>x!==q);U.cur=p;U.jl=null;return}if(T.b[p])return 1;if(U.cur===p)U.dir=U.dir===N?1:N;else{if(U.cur==null||!U.ps.length)U.dir??=1;U.cur=p}},
  xl(v){const[Q,T,m]=mpos(),i=+v,l=T.h[m][i];if(U.ech){U.ech=U.ech.includes(i)?U.ech.filter(x=>x!==i):[...U.ech,i];return}if((U.ps||[]).some(x=>x.i===i))return 1;if(U.cur==null){const N=L.cfg(T).N,mid=(N*N-1)/2;if(!T.b.some(Boolean)&&!(U.ps||[]).length){U.cur=mid-3;U.dir=1}else{U.note=1;return}}if(l==="?"){U.jl=i;return}pousseL(Q,i,l)},
@@ -448,11 +466,12 @@ document.addEventListener("toggle",e=>{if(e.target.matches?.("[data-det]"))U.det
 let bsc={x:0,y:0};document.addEventListener("scroll",e=>{if(e.target.id==="xbw")bsc={x:e.target.scrollLeft,y:e.target.scrollTop}},true);
 
 // ============================== LIAISONS AVEC LE RESTE DU SITE ==============================
-return{ids:IDS,vues:[...IDS,"xset","xlob"],salle,
+ZTUTO.pose(Z,{X,carte,larg,rouge,raison,go,jouer(){const o=X().set.coin={...st("coin"),aide:1};X().g="coin";if(X().coin?.T&&X().coin.T.ph!=="over"||X().lob){Z.S.v="xset";return}lance("coin",dep("coin",o),places("coin",o,1))}});
+return{ids:IDS,vues:[...IDS,"xset","xlob","xtuto"],salle,
  ouvre(g){X().g=g;U={};const Q=X()[g];if(["bingo","miss"].includes(g)&&Q)Z.S.v=g;else Z.S.v="xset"},
- theme:v=>IDS.includes(v)?v:v==="xlob"?X().lob?.g||"coin":X().g,
+ theme:v=>IDS.includes(v)?v:v==="xlob"?X().lob?.g||"coin":v==="xtuto"?"coin":X().g,
  opt(v,k){const[,g,c]=k.split("."),o=st(g);o[c]=/^\d+$/.test(v)?+v:v;if(c==="n"&&o.h>o.n)o.h=o.n;X().set[g]=o},
- cle:()=>{const Q=cur(),T=Q?.T;return[X().g,Z.S.v==="xlob"?"l":"",T&&["coin","pim"].includes(Q.g)?[T.d||T.r,T.ph==="fin",T.ph==="over",cache(Q)].join():T?Q.g==="che"?[T.ma,["finm","num","fin","over"].includes(T.ph)?T.ph:""].join():[T.ph==="over",cache(Q)].join():"",U.mj??""].join("/")},
+ cle:()=>{const Q=cur(),T=Q?.T;return[X().g,Z.S.v==="xlob"?"l":Z.S.v==="xtuto"?"t"+X().tu?.c+"."+X().tu?.e:"",T&&["coin","pim"].includes(Q.g)?[T.d||T.r,T.ph==="fin",T.ph==="over",cache(Q)].join():T?Q.g==="che"?[T.ma,["finm","num","fin","over"].includes(T.ph)?T.ph:""].join():[T.ph==="over",cache(Q)].join():"",U.mj??""].join("/")},
  reprises(){const o=[],x=X();for(const g of IDS)if(x[g]&&(["bingo","miss"].includes(g)||x[g].T&&x[g].T.ph!=="over"))o.push(["xr",NG[g]+(x[g].net?", table "+x[g].net.code:""),g]);if(x.lob&&!x.lob.on)o.push(["xr","la table "+x.lob.code,"xlob"]);return o},
  rejoindre:c=>`<div style="display:grid;gap:16px"><p>Table <b>${c}</b>. Donne ton prénom pour t'asseoir.</p>${inNom()}<button class="go" data-a="xjoin">Rejoindre la table</button></div>`,
  apres(){const s=Z.S,Q=cur(),B=X().lob;if(Q){const N=["scr","jr"].includes(Q.g);if(Q.g==="che"&&(!Q.net||Q.net.host)){X().vuq=Q.T.vq;X().vum=Q.T.vm}if(N&&!L.charge()&&!U.derr)dico().then(()=>{if(cur())render()},()=>{U.derr=1;if(cur())render()});if(N&&U.ps?.some(x=>Q.T.b[x.p])){U.ps=[];U.cur=null}

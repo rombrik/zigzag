@@ -103,7 +103,7 @@ dialog h2{font-size:28px;margin-bottom:10px}dialog li{margin:7px 0}dialog ul,dia
 <dialog id="dlg"><div id="dtx"></div><button data-a="close">Compris</button></dialog>
 
 <script src="qrcode.js" async></script>
-<script src="themes.js"></script><script src="cartes.js"></script><script src="lettres.js"></script><script src="chelem.js"></script><script src="plus.js"></script>
+<script src="themes.js"></script><script src="cartes.js"></script><script src="lettres.js"></script><script src="chelem.js"></script><script src="tuto.js"></script><script src="plus.js"></script>
 <script>{
 const L=s=>s.trim().split(/\s*,\s*/);
 // ---------- Les mots : ajoutez-en librement, séparés par des virgules ----------
@@ -399,8 +399,8 @@ const pile=p=>{const g=(p.r-1)%p.n,c=pcard(p),me=p.me-1;let h=top("Pile Poil");
 // ---------- Rendu ----------
 // ---------- Invitation : QR code et WhatsApp ----------
 const URLP=WEB?location.origin+location.pathname.replace(/index\.html$/,""):"https://claude.ai/artifact/3X62TMhxnYYSVY4J4kiYC4";
-const invite=c=>{const u=URLP+(c?"#"+c:""),t=c?`Rejoins notre partie Zigzag, code ${c} : ${u}`:`On joue à Zigzag dans la file ? ${u}`;let q="";try{const k=qrcode(0,"M");k.addData(u);k.make();q=k.createSvgTag({cellSize:6,margin:12,scalable:true})}catch{q=`<p>Le QR code n'a pas pu se charger. Utilise le lien ou le code.</p>`}
- $("dtx").innerHTML=`<h2>${c?"Code "+c:"Inviter à jouer"}</h2><div class="qr" role="img" aria-label="QR code vers ${u}">${q}</div><p>À scanner avec l'appareil photo${c?" : la partie s'ouvre avec le code déjà rempli, il reste à choisir son numéro de joueur":""}.</p><a class="wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(t)}">Envoyer par WhatsApp</a><button data-a="copy" data-v="${esc(u)}">Copier le lien</button>`;if(!$("dlg").open)$("dlg").showModal()};
+const invite=c=>{const tu=c==="tuto-coinche",u=URLP+(c?"#"+c:""),t=tu?`Apprends la coinche stéphanoise pas à pas : ${u}`:c?`Rejoins notre partie Zigzag, code ${c} : ${u}`:`On joue à Zigzag dans la file ? ${u}`;let q="";try{const k=qrcode(0,"M");k.addData(u);k.make();q=k.createSvgTag({cellSize:6,margin:12,scalable:true})}catch{q=`<p>Le QR code n'a pas pu se charger. Utilise le lien ou le code.</p>`}
+ $("dtx").innerHTML=`<h2>${tu?"Tutoriel de coinche":c?"Code "+c:"Inviter à jouer"}</h2><div class="qr" role="img" aria-label="QR code vers ${u}">${q}</div><p>À scanner avec l'appareil photo${tu?" : le tutoriel s'ouvre tout seul":c?" : la partie s'ouvre avec le code déjà rempli, il reste à choisir son numéro de joueur":""}.</p><a class="wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(t)}">Envoyer par WhatsApp</a><button data-a="copy" data-v="${esc(u)}">Copier le lien</button>`;if(!$("dlg").open)$("dlg").showModal()};
 // ---------- Pyramide : l'émission ----------
 const TN=["Rouges","Bleus"],VRS=[["emission","L'émission complète"],["enigmes","Les énigmes"],["pp","Le ping-pong"],["np","Les noms propres"],["gp","La Grande Pyramide"],["duel","Duel d'enchères"],["montee","La Montée, dès 2"]];
 const PARTS={enigmes:["en0","en1","en2","en3"],pp:["pp"],np:["np"],gp:["gp0","gp1"]};PARTS.emission=[...PARTS.enigmes,"pp","np","gp0","gp1"];
@@ -621,7 +621,7 @@ const npn=(e,st)=>{st.t=null;st.bid=0;if(++st.w>3)enext(e)},qn=d=>{d.r++;d.on=0;
 const bset=v=>{const d=S.d,i=d.me?d.me-1:d.src==="fred"||d.src==="yt"?d.r%d.n:(d.r-1)%d.n;d.res=v;d.sc[i]+=v};
 const pickShow=()=>{let best=99;for(const w of shuf(ANIMAUX)){const k=content(w+"4E").en.filter(x=>S.seenE.includes(x)).length;if(k<best){best=k;S.set.word=w}}};
 document.addEventListener("change",e=>{if(e.target.id!=="files")return;const l=[...e.target.files].filter(f=>/^audio|^video/.test(f.type)||/\.(mp3|m4a|wav|ogg|flac|aac)$/i.test(f.name)).slice(0,60);if(l.length){FILES=l.map(mkFile);idb(s=>s.put(l,"l"));render()}});
-const fromHash=()=>{const h=location.hash.slice(1);if(!h||h===S.hash||!readCode(h)&&!XP.salle(h))return false;pause();hush();S.hash=h;S.set.mode="join";S.set.code=h.toUpperCase();S.v="setup";return true};
+const fromHash=()=>{const h=location.hash.slice(1);if(/^tuto-coinche$/i.test(h)){history.replaceState(null,"",location.pathname+location.search);pause();hush();A.tuto();return true}if(!h||h===S.hash||!readCode(h)&&!XP.salle(h))return false;pause();hush();S.hash=h;S.set.mode="join";S.set.code=h.toUpperCase();S.v="setup";return true};
 addEventListener("hashchange",()=>{if(fromHash())render()});
 Object.assign(A,{
 ru(){S.v="intrus"},rc(){S.v="cousue"},rw(){S.v="pref"},
