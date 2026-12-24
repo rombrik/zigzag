@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr" data-web="1"><head><meta charset="utf-8">
 <title>Zigzag, jeux de file</title>
-<meta name="claude:search" content="Site de quinze jeux en français à jouer sur téléphone dans une file d'attente de parc d'attractions. Des jeux de mots façon Pyramide, Time's Up, Undercover ou Taboo, un blind test, un petit bac, un qui suis-je et un tu préfères. Contre l'ordinateur ou à plusieurs : une coinche stéphanoise, un jeu de paris façon Pili Pili, un jeu de lettres façon Scrabble et sa version junior. Aussi un bingo du parc et des missions secrètes. Un seul téléphone, ou une partie partagée par code, QR code ou WhatsApp. Illustration de montagnes russes, couleurs vives.">
+<meta name="claude:search" content="Site de seize jeux en français à jouer sur téléphone dans une file d'attente de parc d'attractions. Des jeux de mots façon Pyramide, Time's Up, Undercover ou Taboo, un blind test, un petit bac, un qui suis-je et un tu préfères. Contre l'ordinateur ou à plusieurs : une coinche stéphanoise, un jeu de paris façon Pili Pili, un jeu façon Slam et deux jeux de lettres façon Scrabble. Aussi un bingo du parc et des missions secrètes. Un seul téléphone, ou une partie partagée par code, QR code ou WhatsApp. Illustration de montagnes russes, couleurs vives.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Figtree:wght@400;600;800&display=swap">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#a9e0ef">
@@ -103,7 +103,7 @@ dialog h2{font-size:28px;margin-bottom:10px}dialog li{margin:7px 0}dialog ul,dia
 <dialog id="dlg"><div id="dtx"></div><button data-a="close">Compris</button></dialog>
 
 <script src="qrcode.js" async></script>
-<script src="themes.js"></script><script src="cartes.js"></script><script src="lettres.js"></script><script src="plus.js"></script>
+<script src="themes.js"></script><script src="cartes.js"></script><script src="lettres.js"></script><script src="chelem.js"></script><script src="plus.js"></script>
 <script>{
 const L=s=>s.trim().split(/\s*,\s*/);
 // ---------- Les mots : ajoutez-en librement, séparés par des virgules ----------
@@ -636,7 +636,7 @@ fagain(){S.c=null;S.set.g="cousue";S.v="setup"},
 wpick(v){S.w.pick=+v},wshow(){const d=S.w;d.show=1;d.g.forEach((x,j)=>{if(x===d.pick)d.sc[j]++})},wnext(){const d=S.w;d.r++;d.pick=null;d.show=0;d.g=Array(d.n).fill(null)},wagain(){S.w=null;S.set.g="pref";S.set.mode="one";S.v="setup"}
 });
 const XP=window.ZPLUS({get S(){return S},V,A,GAMES,$,esc,seg,fs,range,top,hold,render:()=>render(),save,WEB,wake,pl,names,ANIMAUX});
-const CATS=[["mots","Mots et ambiance"],["cartes","Cartes et lettres"],["petits","Pour les plus jeunes"],["jour","Toute la journée"]];
+const CATS=[["mots","Mots et ambiance"],["lettres","Lettres et mots croisés"],["cartes","Cartes"],["jour","Toute la journée"]];
 $("games").innerHTML=CATS.map(([c,t])=>`<h2>${t}</h2><div class="gs">${GAMES.filter(g=>(g.cat||"mots")===c).map(g=>`<button class="game g-${g.id}" data-a="open" data-v="${g.id}"><span class="big">${g.n}</span><span>${g.d}</span><small>${g.w}</small></button>`).join("")}</div>`).join("");
 Object.assign(A,{xr(v){S.v=v}});
 let lastTap=0;
