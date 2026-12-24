@@ -431,7 +431,7 @@ const clean=n=>n.replace(/\.[^.]+$/,"").replace(/_/g," ").replace(/^\d{1,3}[\s.\
 const mkFile=f=>{const n=clean(f.name),p=n.split(/\s+-\s+/);return{t:n,a:p.length>1?[p.at(-1)]:[],f}};
 idb(s=>s.get("l")).then(l=>{if(Array.isArray(l)&&!FILES.length){FILES=l.map(mkFile);if(S.v==="setup"&&S.set.g==="blind"||S.v==="blind")render()}});
 // ---------- YouTube automatique (version hébergée hors de Claude) ----------
-const VIDS={"Allumer le feu":"s3O1Xro7oAI","L'Aventurier":"M7X6oYg6iro","Alors on danse":"VHoT4N43jK8","Envole-moi":"oltptNDHocw","We Will Rock You":"-tJYN-eG1zk","Dancing Queen":"xFrGuyw1V8s","Billie Jean":"Zi_XLOBDo_Y","The Final Countdown":"9jK-NcRmVcw","Libérée, délivrée":"wQP9XZc2Y_c","Eye of the Tiger":"btPJPFnesV4","Les Champs-Élysées":"tDWeLlvYyYU","Get Lucky":"5NV6Rdv1a3I","Happy":"ZbZSe6N_BXs","Les Démons de minuit":"kjVeown7umM","Les Lacs du Connemara":"2BFgh8o_Jno"};
+const VIDS={"Allumer le feu":"s3O1Xro7oAI","L'Aventurier":"M7X6oYg6iro","Alors on danse":"VHoT4N43jK8","Envole-moi":"oltptNDHocw","We Will Rock You":"-tJYN-eG1zk","Dancing Queen":"xFrGuyw1V8s","Billie Jean":"Zi_XLOBDo_Y","The Final Countdown":"9jK-NcRmVcw","Libérée, délivrée":"vzgInDxzyGU","Eye of the Tiger":"btPJPFnesV4","Les Champs-Élysées":"tDWeLlvYyYU","Get Lucky":"5NV6Rdv1a3I","Happy":"ZbZSe6N_BXs","Les Démons de minuit":"kjVeown7umM","Les Lacs du Connemara":"2BFgh8o_Jno"};
 const AUTO=CHANSONS.filter(x=>VIDS[x.t]).map(x=>({...x,id:VIDS[x.t]}));
 const plId=u=>(String(u||"").match(/[?&]list=([\w-]+)/)||String(u||"").trim().match(/^((?:PL|OL|UU|FL)[\w-]{10,})$/)||[])[1]||"";
 let ytp=null,ytReady=false,ytMsg="",ytWait=null;
