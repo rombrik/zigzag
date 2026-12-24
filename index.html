@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="fr" data-web="1"><head><meta charset="utf-8">
+<title>Zigzag, jeux de file</title>
+<meta name="claude:search" content="Site de jeux de mots à jouer sur téléphone dans une file d'attente de parc d'attractions. Six jeux en français : Les Briques (façon Pyramide : énigmes, ping-pong, noms propres, Grande Pyramide), un blind test, un petit bac, un qui suis-je, Pile Poil (faire trouver le mot au bon nombre d'indices), Trois Tours (deviner, un seul mot, mimer, façon Time's Up). Un seul téléphone ou une partie partagée par code, QR code ou WhatsApp. Illustration de montagnes russes, couleurs vives.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Figtree:wght@400;600;800&display=swap">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#a9e0ef">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff8e3,#241433);--ink:light-dark(#2f1440,#fff3d6);--soft:light-dark(#efe2bf,#3b2550);--sky:light-dark(#a9e0ef,#3a2a6b);--hill:light-dark(#f7a63b,#7a3b78);--hill2:light-dark(#ef7f3a,#592a62);
+--red:#c7361f;--blue:#1d57b5;--yel:#ffc629;--dark:#2f1440}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body[data-g=briques]{--bg:var(--red);--ink:#fff;--soft:#a62a16;--on:#fff;--onink:#8d2110}
+body[data-g=pile]{--bg:var(--blue);--ink:#fff;--soft:#164591;--on:#fff;--onink:#143d80}
+body[data-g=tours]{--bg:var(--yel);--ink:var(--dark);--soft:#eeb012;--on:var(--dark);--onink:#fff}
+body[data-g=blind]{--bg:#a3165f;--ink:#fff;--soft:#810f4a;--on:#fff;--onink:#7a0d45}
+body[data-g=bac]{--bg:#19704a;--ink:#fff;--soft:#115638;--on:#fff;--onink:#0f4d32}
+body[data-g=qui]{--bg:#ff9d5c;--ink:var(--dark);--soft:#f08741;--on:var(--dark);--onink:#fff}
+h1,h2,h3,.big{font-family:"Lilita One","Arial Black",sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+p{margin:0}button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:48px;padding:10px 16px;font-weight:800;background:var(--soft)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#home svg{display:block;width:100%;height:clamp(230px,42vh,400px);background:var(--sky)}
+.wrap{max-width:720px;margin:auto;padding:22px 16px 40px;display:grid;gap:16px}
+#home h1{font-size:clamp(44px,13vw,64px)}
+.game{display:grid;gap:4px;text-align:left;padding:20px;border-radius:20px;width:100%;color:#fff}
+.game .big{font-size:32px}.game span{font-weight:600}.game small{font-size:15px;font-weight:600}
+.g-briques{background:var(--red)}.g-pile{background:var(--blue)}.g-tours{background:var(--yel);color:var(--dark)}.g-blind{background:#a3165f}.g-bac{background:#19704a}.g-qui{background:#ff9d5c;color:var(--dark)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+@media(min-width:700px){#games{grid-template-columns:repeat(3,minmax(0,1fr))}.game{align-content:start}}
+#games{display:grid;gap:12px}
+</style>
+<main id="home" hidden>
+<svg viewBox="0 0 800 400" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Une file d'attente devant des montagnes russes">
+<defs>
+<g id="p"><path d="M-13 0v-34a13 13 0 0 1 26 0V0z"/><circle cy="-58" r="12" fill="#f3c19a"/><path d="M-12-60a12 12 0 0 1 24 0z" fill="#2f1440"/></g>
+<g id="car"><path d="M-24 0h48l-4-22h-40z" fill="#c7361f"/><path d="M-24 0h48l-1.500-8h-45z" fill="#8d2110"/><circle cx="-9" cy="-30" r="8" fill="#f3c19a"/><circle cx="10" cy="-30" r="8" fill="#c98a62"/><path d="M-13-36l-6-14M14-36l6-14" stroke="#f3c19a" stroke-width="4" stroke-linecap="round"/></g>
+</defs>
+<circle cx="640" cy="90" r="46" fill="#ffc629"/>
+<path d="M0 290C120 200 240 210 360 270S640 190 800 250V400H0z" fill="var(--hill)"/>
+<g stroke="#fff8e3" stroke-width="5"><path d="M60 215V400M130 128V400M200 120V400M270 215V400M340 282V400M560 250V400M640 178V400M720 185V400"/><path d="M130 200L200 270M200 200L130 270M640 240L720 310M720 240L640 310" stroke-width="3"/></g>
+<path id="trk" d="M-20 270C60 240 100 110 165 110S270 290 380 290C500 290 520 110 440 110S370 290 490 290C590 290 600 170 680 170S770 250 830 260" fill="none" stroke="#1d57b5" stroke-width="13"/>
+<path d="M-20 270C60 240 100 110 165 110S270 290 380 290C500 290 520 110 440 110S370 290 490 290C590 290 600 170 680 170S770 250 830 260" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="3 11"/>
+<use href="#car" transform="translate(384 283)"/><use href="#car" transform="translate(330 275) rotate(18)"/><use href="#car" transform="translate(283 248) rotate(40)"/>
+<path d="M0 345C200 315 560 325 800 340V400H0z" fill="var(--hill2)"/>
+<g><use href="#p" x="215" y="378" fill="#1d57b5"/><use href="#p" x="265" y="378" fill="#ffc629"/><use href="#p" x="312" y="378" fill="#c7361f"/><use href="#p" x="372" y="378" fill="#fff8e3"/><use href="#p" x="420" y="378" fill="#2f1440"/><use href="#p" x="478" y="378" fill="#a9e0ef"/><use href="#p" x="526" y="378" fill="#ffc629"/><use href="#p" x="582" y="378" fill="#1d57b5"/></g>
+<path d="M180 354q55 22 110 0q55 22 110 0q55 22 110 0q55 22 110 0" fill="none" stroke="#c7361f" stroke-width="6"/>
+<g stroke="#2f1440" stroke-width="8" stroke-linecap="round"><path d="M180 350V394M290 350V394M400 350V394M510 350V394M620 350V394"/></g>
+</svg>
+<div class="wrap">
+<div><h1>Zigzag</h1><p>Des jeux de mots pour faire avancer la file plus vite.</p></div>
+<div id="resume"></div>
+<div id="games"></div>
+<div class="row"><button data-a="joinhome">Rejoindre avec un code</button><button data-a="inv" data-v="">Inviter : QR code, WhatsApp</button></div>
+<p style="font-size:15px">Ouvrez la page avant d'entrer dans le parc et gardez l'onglet ouvert : une fois chargée, elle joue sans réseau.</p>
+</div></main>
+
+<style>
+#app .wrap{min-height:100%;align-content:start;padding-top:12px}
+.top{display:flex;gap:8px;align-items:center}.top h2{flex:1;font-size:26px}.top button{padding:8px 14px}
+fieldset{border:0;margin:0;padding:0;display:grid;gap:8px}legend{font-weight:800;padding:0 0 8px}
+.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
+.seg.n{grid-template-columns:repeat(auto-fit,minmax(48px,1fr))}
+.seg.q{grid-template-columns:1fr 1fr}.seg button{padding:8px 6px;line-height:1.2}.on{background:var(--on)!important;color:var(--onink)!important}
+.go{background:var(--on);color:var(--onink);min-height:62px;font-size:20px;width:100%}
+input,textarea{width:100%;background:var(--soft);border:0;border-radius:12px;padding:12px;min-height:48px}
+::placeholder{color:inherit;opacity:.75}
+.code{font-size:52px;letter-spacing:.03em;text-align:center;overflow-wrap:anywhere}
+.score{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:8px}
+.score div{background:var(--soft);border-radius:14px;padding:8px 10px;font-weight:600;line-height:1.2;font-size:15px;overflow:hidden;text-overflow:ellipsis}.score b{display:block;font:400 32px/1.1 "Lilita One",sans-serif}
+.score .lead{outline:3px solid currentColor}
+.hold{background:#fff;color:var(--dark);border-radius:22px;min-height:190px;width:100%;display:grid;place-items:center;text-align:center;padding:18px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.hold .sec{display:none}.hold.show .sec{display:block;width:100%}.hold.show .cov{display:none}
+.word{font:400 clamp(32px,10vw,54px)/1.05 "Lilita One",sans-serif;overflow-wrap:break-word;hyphens:auto}
+.card{background:#fff;color:var(--dark);border-radius:22px;min-height:220px;display:grid;place-items:center;text-align:center;padding:18px}
+.info{background:var(--soft);border-radius:18px;padding:16px;display:grid;gap:4px}
+.bricks{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.bricks button{border-radius:5px;font:400 24px "Lilita One",sans-serif;padding:6px}
+.pyr{display:grid;gap:5px;justify-items:center}.pyr i{height:24px;border-radius:4px;background:var(--soft);display:block}.pyr i.ok{background:var(--yel)}.pyr i.cur{background:#fff}
+.time{font:400 64px/1 "Lilita One",sans-serif;text-align:center;font-variant-numeric:tabular-nums}
+.bar{height:12px;border-radius:6px;background:var(--soft);overflow:hidden}.bar i{display:block;height:100%;background:var(--on)}
+.wall{display:grid;grid-template-columns:repeat(13,1fr);gap:4px}.wall i{height:26px;border-radius:3px;background:var(--soft)}.wall i.on{background:var(--yel)!important}
+.buzz{min-height:84px;font:400 24px "Lilita One",sans-serif}
+.qr{max-width:260px;margin:auto}.qr svg{display:block;width:100%;height:auto}
+.wa{display:block;text-align:center;background:#0b6b3a;color:#fff;font-weight:800;text-decoration:none;border-radius:14px;padding:13px;margin:14px 0 10px}
+dialog button+button,dialog #dtx+button,dialog #dtx button{margin-top:10px}label{font-weight:800}.yt{display:grid;place-items:center;min-height:62px;border-radius:14px;background:var(--on);color:var(--onink);font-weight:800;text-decoration:none;font-size:18px}
+.chk{display:flex;gap:10px;align-items:center;text-align:left;width:100%}.chk::before{content:"✗";font-size:20px;width:24px}.chk.on::before{content:"✓"}
+dialog{border:0;border-radius:20px;max-width:560px;width:calc(100% - 32px);max-height:86vh;overflow:auto;padding:22px;background:#fff;color:var(--dark)}dialog::backdrop{background:#0009}
+dialog h2{font-size:28px;margin-bottom:10px}dialog li{margin:7px 0}dialog ul,dialog ol{padding-left:22px}dialog button{background:var(--dark);color:#fff;width:100%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+</style>
+<main id="app" hidden></main>
+<style>#ytbox{max-width:720px;margin:auto;padding:0 16px 32px}#ytbox iframe,#ytp{display:block;width:100%;min-height:220px;border:0;border-radius:14px;background:#0004}#ytbox p{padding:8px 0}body.ytv #app .wrap{min-height:0;padding-bottom:16px}</style>
+<section id="ytbox" aria-label="Lecteur YouTube" hidden><p id="ytm" role="status"></p><div id="ytp"></div></section>
+<dialog id="dlg"><div id="dtx"></div><button data-a="close">Compris</button></dialog>
+
+<script src="qrcode.js" async></script>
+<script>{
+const L=s=>s.trim().split(/\s*,\s*/);
+// ---------- Les mots : ajoutez-en librement, séparés par des virgules ----------
+const FACILE=L(`chaussure, pirate, chocolat, éléphant, fromage, vélo, parapluie, dragon, école, neige, pizza, fantôme, lune, crocodile, piscine, gâteau, bateau, lunettes, sorcière, train, banane, robot, girafe, château, bougie, clown, tortue, valise, orage, ballon, abeille, réveil, cascade, moustache, trésor, camping, loup, miroir, tambour, dentiste, escargot, fusée, frites, guitare, hérisson, igloo, jardin, ketchup, lapin, magicien, nuage, oreiller, papillon, renard, savon, tennis, vache, volcan, zèbre, avion, balai, cactus, canapé, carotte, champignon, chapeau, citron, coccinelle, couteau, cuisine, dauphin, dinosaure, échelle, épée, étoile, facteur, fenêtre, fourmi, frigo, grenouille, hélicoptère, hibou, île, jongleur, kangourou, lampe, licorne, lion, maîtresse, marteau, médecin, moto, moustique, orange, ours, pain, panda, phare, pieuvre, pingouin, plage, pompier, pont, poubelle, poupée, puzzle, requin, rivière, roi, sandwich, serpent, singe, soleil, tigre, toboggan, tomate, tracteur, vampire, araignée, arc-en-ciel, aspirateur, autruche, baguette, bisou, bonbon, boulanger, brosse, camion, casque, chaussette, cheminée, cinéma, coiffeur, coquillage, crêpe, désert, douche, écharpe, feu, fleur, forêt, glace, gomme, hiver, jumeau, lit, manteau, montagne, Noël, œuf, papillote, pêche, police, pyjama, raquette, sable, skate, squelette, tente, tornade, trampoline, trottinette, vacances`);
+const CORSE=L(`patience, héritage, embouteillage, nostalgie, boussole, vertige, sommeil, frontière, mensonge, complice, gourmandise, équilibre, hasard, jalousie, labyrinthe, mirage, orchestre, panique, rumeur, sieste, témoin, urgence, victoire, silence, courage, écho, coulisses, brouillon, caprice, déménagement, élection, franchise, grimace, hypnose, impôt, joker, karaoké, légende, marathon, négociation, ombre, passeport, quarantaine, ruine, sabotage, tradition, uniforme, voisinage, audace, bénévole, carrefour, diplôme, entracte, fossile, gravité, horoscope, insomnie, jury, loterie, mémoire, naufrage, otage, pourboire, querelle, recette, scandale, timidité, vitrine, alibi, bagarre, chantage, destin, énigme, faillite, gaffe, honneur, illusion, jachère, lendemain, migraine, notaire, obstacle, parfum, record, secret, tactique, vengeance, apprenti, bouquet final, coup de foudre, contretemps, dentelle, escale, forteresse, garantie, huissier, invention, justice, kermesse, litige, mascotte, nœud, oasis, patrimoine, rançon, suspense, trahison, vestiaire, armistice, béton, cachette, chantier, décalage horaire, espion, fuseau, greffe, inventaire, liberté, marionnette, ouragan, péage, refrain, solitude, trapèze, utopie, vernis, ambition, brocante, canicule, dérapage, étiquette, fidélité, grenier, hibernation, intuition, malentendu, permis, retraite, superstition, tournage`);
+const PARC=L(`file d'attente, montagnes russes, grande roue, looping, barbe à papa, harnais, frisson, manège, maison hantée, plan du parc, coupe-file, parade, mascotte, photo souvenir, bretzel, saucisse, forêt-noire, coucou suisse, souris, carrousel, auto tamponneuse, tasses qui tournent, bouée, éclaboussure, catapulte, tunnel, wagon, virage, vitesse, vertige, nausée, cri, sac à dos, casquette, poncho, casse-croûte, tyrolienne, chute libre, balançoire, feu d'artifice, toboggan aquatique, monorail, petit train, parking, billet d'entrée, boutique de souvenirs, peluche, viking, pirate, volcan, glacier, Colisée, tour Eiffel, moulin à vent, chalet, igloo, matriochka, gondole, flamenco, Big Ben, dieu grec, Allemagne, frontière, hôtel, autoroute, décollage, astronaute, spectacle, patinage, marionnette, horloge, dragon, fée, chevalier, sirène, crampe d'estomac, cheveux au vent, premier rang, fermeture du parc, panne technique, taille minimum, ceinture, sensation, gaufre, pop-corn, queue`);
+const PERSOS=L(`Napoléon, Cléopâtre, Jules César, Jeanne d'Arc, Louis XIV, Vercingétorix, Charlemagne, Léonard de Vinci, Albert Einstein, Marie Curie, Mozart, Beethoven, Molière, Victor Hugo, Christophe Colomb, Neil Armstrong, Gustave Eiffel, Louis Pasteur, Robin des Bois, Dracula, Frankenstein, Sherlock Holmes, le Père Noël, la Petite Souris, Tarzan, Zorro, le Petit Chaperon rouge, Cendrillon, Blanche-Neige, Pinocchio, Peter Pan, le Chat botté, Barbe-Bleue, Harry Potter, Dark Vador, Indiana Jones, James Bond, Astérix, Obélix, Tintin, Lucky Luke, Gaston Lagaffe, les Schtroumpfs, Superman, Batman, Spider-Man, Hulk, Mario, Sonic, Pikachu, Shrek, E.T., King Kong, Godzilla, Titeuf, Mickey, la Reine des neiges, le Roi lion, Nemo, Bob l'éponge, Scooby-Doo, Tom et Jerry, Charlie Chaplin, Louis de Funès, Jean-Paul Belmondo, Marilyn Monroe, Elvis Presley, Michael Jackson, Édith Piaf, Johnny Hallyday, Céline Dion, Jean-Jacques Goldman, Zinédine Zidane, Kylian Mbappé, Antoine Dupont, Teddy Riner, Roger Federer, Rafael Nadal, Novak Djokovic, Yannick Noah, Amélie Mauresmo, Usain Bolt, Tony Parker, Omar Sy, Jamel Debbouze, Gad Elmaleh, Mister Bean, Rocky, Terminator, Forrest Gump, Jack Sparrow, Gandalf, Yoda, Mary Poppins, Willy Wonka, Alice au pays des merveilles, Merlin l'Enchanteur, le roi Arthur, d'Artagnan, le Bossu de Notre-Dame, le Petit Prince, Toutânkhamon, Hercule, Zeus, Poséidon, Ulysse, la Joconde, le monstre du loch Ness, le yéti, Picasso, Van Gogh, Salvador Dalí, Philippe Etchebest, Cyril Lignac, Thomas Pesquet, Stromae, Beyoncé, Buzz l'Éclair, Wallace et Gromit, Pac-Man, Lara Croft`);
+const PARC2=PARC.concat(L(`Silver Star, Blue Fire, Wodan, Voltron, Euro-Mir, Eurosat, Ed Euromaus, Rulantica, Arthur et les Minimoys, quelqu'un qui double tout le monde, un enfant trop petit pour le manège, perdre sa casquette dans un looping, faire la queue deux heures, être trempé après un manège, chercher sa voiture sur le parking, se retenir d'aller aux toilettes, avoir peur sur la grande roue, fermer les yeux dans la descente`));
+// ---------- Pyramide : énigmes (titre | texte, mots à deviner entre crochets | solution) ----------
+const ENIG=`Elle ne perd jamais la tête|Cette [dame] de [fer] a quatre [pieds], scintille la [nuit] et domine la [capitale].|la tour Eiffel
+Tournée mondiale|En une seule nuit, ce [barbu] livre des [cadeaux] grâce à un [traîneau] garé sur le [toit], près de la [cheminée].|le Père Noël
+Une histoire de pointure|Elle perd une [chaussure] dans l'[escalier] avant [minuit], un [prince] la cherche et sa voiture redevient un [légume].|Cendrillon
+Coup de froid|Son [orchestre] jouait encore quand ce [paquebot] a heurté un énorme [glaçon], et le [film] a fait couler des torrents de [larmes].|le Titanic
+Patron de la maison|Cet animal passe ses [journées] sur le [canapé], réclame des [croquettes], ignore son [maître] et sort ses [griffes].|le chat
+Les pieds dans l'eau|On y trouve du [sable], des [parasols], des [coquillages], des [châteaux] et parfois un coup de [soleil].|la plage
+Balle de match|Sur cette [terre] rouge, un [Espagnol] a soulevé quatorze fois la [coupe], au [printemps], tout près d'un [bois] parisien.|Roland-Garros
+Service à la française|Sa [croûte] est dorée, sa [mie] est tendre : on l'achète chez l'[artisan], on la porte sous le [bras] et on mange le [bout] en route.|la baguette
+La petite reine|Chaque [été], des [coureurs] en [maillot] traversent la [montagne] pour une [couleur] de tournesol.|le Tour de France
+Rien ne presse|Elle porte sa [maison] sur le [dos], mange de la [salade] et bat pourtant le [lièvre] à la [course].|la tortue
+Drôle de régime|Il dort dans un [cercueil], fuit l'[ail] et le [miroir], porte une [cape] et préfère le [cou] au dessert.|Dracula
+Sourire en coin|Derrière sa [vitre], cette [Italienne] sans [sourcils] garde son [mystère] devant une [foule] de téléphones.|la Joconde
+Vol en douceur|Ce [cambrioleur] distingué porte un [chapeau] et un [monocle], et laisse sa [carte] à ses [victimes].|Arsène Lupin
+Marche ailleurs|Un petit [pas], un grand [bond], un [drapeau], beaucoup de [poussière] et la [planète] bleue au loin.|Neil Armstrong
+Sensations garanties|On y fait la [queue], on y lève les [bras], on y perd sa [casquette], on y pousse des [cris], puis on achète la [photo].|les montagnes russes
+Petit mais costaud|Dans son [village], on redoute sa [moustache] et sa [potion], et son meilleur [copain] livre des [pierres].|Astérix
+Livraison risquée|Sa [galette] dans le [panier], elle traverse la [forêt] et trouve que sa [grand-mère] a de bien grandes [dents].|le Petit Chaperon rouge
+Chaud devant|Il dort pendant des [siècles], puis crache du [feu], de la [fumée] et des [cendres], et vide les [villages].|un volcan
+Toujours sous la main|On le cherche dans sa [poche], on le caresse du [pouce], il fait [lampe], [réveil] et même [appareil photo].|le téléphone portable
+Brillante majesté|Ce [roi] aimait les [miroirs], les [jardins], la [danse] et les [perruques], et se voyait en astre.|Louis XIV
+Nez à nez|Fabriqué par un [menuisier], ce [pantin] voit son nez pousser à chaque [mensonge], suit un [renard] et finit dans une [baleine].|Pinocchio
+Bras levé|Elle tient une [torche] et un [livre], porte une [couronne] et regarde passer les [bateaux] depuis son [île].|la statue de la Liberté
+À la bonne heure|Cette [cloche] sonne au-dessus du [fleuve], près du [parlement], souvent sous la [pluie], à l'heure du [thé].|Big Ben
+De l'autre côté|On lui emprunte du [sucre], il fait des [trous] le [dimanche] et sa [musique] traverse le [mur].|le voisin
+Un petit creux|Ronde comme une [roue], elle sort du [four] avec sa [tomate], son [fromage] et parfois des [olives].|la pizza
+Allô la Terre|Il a un long [doigt] lumineux, se cache dans un [placard], vole en [vélo] et réclame un [téléphone] pour rentrer à la [maison].|E.T.
+Tête de cochon|Quand l'un choisit la [paille], l'autre le [bois] et le dernier la [brique], le [loup] finit à bout de [souffle].|les trois petits cochons
+Chasse gardée|Ils se cachent dans l'[herbe], derrière un [arbre] ou un [pot], et les [enfants] les cherchent avec un [panier].|les œufs de Pâques
+Tour de main|Il sort un [lapin] de son [chapeau], une [pièce] de ton [oreille] et coupe son assistante avec une [scie].|le magicien
+Le bon, la brute et l'étoile|Sur son [cheval], ce solitaire tire plus vite que son [ombre], poursuit quatre [frères] et mâchonne un [brin] d'herbe au [crépuscule].|Lucky Luke
+Un cheveu sur la soupe|Il tient des [ciseaux], un [peigne] et un [miroir], et parle de la [pluie] et du beau temps pendant qu'on perd ses [mèches].|le coiffeur
+Coup de balai|Avec ses [lunettes] rondes, sa [baguette], sa [chouette] et sa [cicatrice], il prend le [train] sur un quai pas comme les autres.|Harry Potter
+Grand nettoyage|Elle avale des [chaussettes], tourne derrière un [hublot], mousse de [lessive], finit par l'[essorage] et réveille toute la [famille].|la machine à laver
+Il est l'or|Elle vit dans une [ruche], porte des [rayures], visite les [fleurs], fabrique du [miel] et obéit à une [reine].|l'abeille
+Chef de chantier|Cet [ingénieur] a donné son nom à une [tour], mais il a aussi bâti des [ponts], un [viaduc] et le [squelette] d'une statue américaine.|Gustave Eiffel
+Tenue de soirée|Il porte un [smoking] naturel, marche comme un [canard], glisse sur la [banquise], couve son [œuf] et adore le [poisson].|le manchot
+Dans la lune|Ce petit [blond] a quitté sa [planète], sa [rose] et ses volcans, puis rencontré un [renard] et demandé un [mouton].|le Petit Prince
+Tout feu tout flamme|Ils arrivent en [camion], déroulent des [tuyaux], grimpent à l'[échelle], sauvent les [chats] et vendent des [calendriers].|les pompiers
+Place aux jeunes|On danse en [ronde], la [musique] s'arrête, c'est la [bousculade], il manque un [siège] et le [perdant] boude.|les chaises musicales
+Le grand frisson|On y croise un [squelette], une [toile] d'araignée, un [wagon] qui grince, des [cris] et un [monstre] payé à l'heure.|le train fantôme
+Un drôle d'oiseau|Il lève la [patte], porte une [crête], dort au [poulailler], chante à l'[aube] et décore les [maillots] tricolores.|le coq
+Mauvaise pomme|Une [reine] jalouse, un [miroir] bavard, un [fruit] empoisonné, sept [mineurs] et un [baiser] pour finir.|Blanche-Neige
+Bête de travail|Elle trône au [salon], obéit à la [zappette], endort le [papy], fâche les [parents] et adore la [publicité].|la télévision
+Chute garantie|Elles changent de [couleur], quittent les [arbres], craquent sous les [bottes], remplissent les [brouettes] et occupent tous les [dimanches] d'automne.|les feuilles mortes
+Une affaire qui roule|Il a deux [roues], un [guidon], une [sonnette], une [chaîne] qui déraille et une [selle] qui fait mal.|le vélo
+Élémentaire|Avec sa [loupe], sa [pipe], son [violon] et son ami [docteur], il résout les [crimes] de Londres.|Sherlock Holmes
+Fil à retordre|Elle a huit [pattes], tisse sa [toile] au [plafond], mange des [mouches] et fait monter les adultes sur un [tabouret].|l'araignée
+Coup de chapeau|Un petit [caporal] devenu [empereur], une main dans le [gilet], un [bicorne] sur la tête et une dernière [île] pour finir.|Napoléon
+Histoire à dormir debout|On les compte par-dessus la [barrière], ils donnent de la [laine], suivent le [berger], craignent le [loup] et apportent le [sommeil].|les moutons
+Il ne fait pas de quartier|Il a une [jambe] de bois, un [perroquet] sur l'épaule, un [crochet], une [carte] et beaucoup de [rhum].|le pirate
+Nuit d'octobre|On creuse un [légume], on allume une [bougie], on enfile un [drap], on sonne aux [portes] et on rentre avec des [bonbons].|Halloween
+Une vraie star|On l'accroche au [sommet], elle domine les [boules], la [guirlande], la [crèche] et toutes les [aiguilles] tombées par terre.|l'étoile du sapin de Noël
+Question de taille|Il a une [trompe], de grandes [oreilles], des [défenses], une [mémoire] fameuse et une peur légendaire des [souris].|l'éléphant
+Beau parleur|On le consulte pour une [fièvre], il écoute avec un [tube], regarde la [gorge], tape sur le [genou] et a une [écriture] illisible.|le médecin
+À la page|On y parle tout bas, entre les [rayons], on emprunte un [roman], on montre sa [carte], on évite l'[amende] et le [silence] est d'or.|la bibliothèque
+Montée des marches|Sur la [Croisette], des [vedettes] foulent un [tapis] sous les [photographes] en rêvant d'une [palme].|le Festival de Cannes
+Drôle de moustache|Un [chapeau] melon, une [canne], des chaussures trop grandes et un cinéma [muet] : ce [vagabond] a fait rire la [planète].|Charlie Chaplin
+Rien ne va plus|Il s'ouvre à la moindre [goutte], se retourne au premier coup de [vent], perd ses [baleines], s'oublie dans le [bus] et porte malheur au [salon].|le parapluie
+Droit au but|Vingt-deux [joueurs], un [ballon], un [sifflet], des [filets] et un [arbitre] qui a toujours tort.|le football
+Tous à table|On y mange la [dinde], les [huîtres], le [foie gras], une [bûche], et on finit avec un [pyjama] trop petit.|le réveillon de Noël`.split("\n").map(x=>x.split("|"));
+const NP=`Pays|Italie,Japon,Brésil,Égypte,Canada,Suisse,Mexique,Islande
+Villes de France|Marseille,Lyon,Bordeaux,Strasbourg,Saint-Étienne,Lille,Nice,Toulouse
+Capitales|Londres,Rome,Berlin,Madrid,Athènes,Tokyo,Moscou,Washington
+Sportifs|Zinédine Zidane,Teddy Riner,Roger Federer,Usain Bolt,Tony Parker,Yannick Noah,Kylian Mbappé,Antoine Dupont
+Contes et légendes|Cendrillon,Merlin,Barbe-Bleue,Aladdin,Pinocchio,Robin des Bois,Blanche-Neige,Peter Pan
+Bande dessinée|Tintin,Obélix,Gaston Lagaffe,Lucky Luke,Titeuf,Superman,Batman,Milou
+Rois et chefs|Napoléon,Charlemagne,Cléopâtre,Louis XIV,Jules César,Vercingétorix,Henri IV,Toutânkhamon
+Savants et inventeurs|Albert Einstein,Marie Curie,Louis Pasteur,Gustave Eiffel,Léonard de Vinci,Isaac Newton,Thomas Edison,Louis Braille
+Chanson|Johnny Hallyday,Édith Piaf,Céline Dion,Stromae,Beyoncé,Elvis Presley,Michael Jackson,Jean-Jacques Goldman
+Fleuves et montagnes|Loire,Seine,Nil,Amazone,mont Blanc,Everest,Pyrénées,Vésuve
+Mythologie|Zeus,Hercule,Poséidon,Ulysse,Cupidon,Méduse,Icare,Pégase
+Cinéma|Louis de Funès,Charlie Chaplin,Marilyn Monroe,James Bond,Omar Sy,Dark Vador,Shrek,King Kong
+Monuments|tour Eiffel,Colisée,Taj Mahal,Mont-Saint-Michel,Big Ben,tour de Pise,Versailles,Notre-Dame
+Écrivains|Victor Hugo,Molière,Jules Verne,Jean de La Fontaine,Agatha Christie,Émile Zola,Shakespeare,Charles Perrault
+Peintres|Picasso,Van Gogh,Claude Monet,Léonard de Vinci,Salvador Dalí,Frida Kahlo,Michel-Ange,Andy Warhol
+Régions et départements|Bretagne,Corse,Normandie,Alsace,Provence,Auvergne,Savoie,Jura
+Humour|Coluche,Raymond Devos,Gad Elmaleh,Florence Foresti,Jamel Debbouze,Mister Bean,Muriel Robin,Fernandel
+Jeux vidéo et dessins animés|Mario,Sonic,Pikachu,Bob l'éponge,Scooby-Doo,Mickey,Nemo,Titi`.split("\n").map(x=>{const[a,b]=x.split("|");return[a,b.split(",")]});
+const EXPR=L(`pomme de terre, coup de foudre, tour de magie, salle de bain, brosse à dents, chaise longue, machine à laver, fer à repasser, sac à dos, arc-en-ciel, chauve-souris, feu d'artifice, bonhomme de neige, boule de cristal, château de sable, course à pied, tarte aux pommes, cerf-volant, moulin à vent, étoile filante, rouge à lèvres, poisson rouge, lune de miel, pied de biche, nuit blanche, carte postale, fil de fer, coffre-fort, tire-bouchon, porte-bonheur, gratte-ciel, pique-nique, grasse matinée, poule mouillée, langue de bois, bouche à oreille, coup de soleil, cour de récréation, train fantôme, barbe à papa, planche à voile, maître-nageur, patin à glace, corde à sauter, chasse au trésor, bande dessinée, gant de toilette, papier peint, tremblement de terre, station-service, feu rouge, passage piéton, ceinture de sécurité, trousse de secours, rond-point, œuf au plat, sirop d'érable, mousse au chocolat, crème solaire, robe de chambre, sac de couchage, lampe de poche, ours en peluche, jeu de société, mot de passe, souris d'ordinateur, écran tactile, batterie faible, belle-mère, premier rendez-vous, gâteau d'anniversaire, sapin de Noël, saut à l'élastique, tapis rouge, chef d'orchestre, bout de ficelle, tête à claques, oiseau rare, vol à voile, voix off, fou rire, dent de sagesse, soupe à l'oignon, balle de tennis, raquette de ping-pong, cheval de bois, tableau noir, faux ami, double vitrage, clé à molette, tour de cou, coup de main, mal de mer, salle d'attente, chambre d'hôte, chien de garde, vernis à ongles, pince à linge, pâte à modeler, tapis de souris, roue de secours, fruit de mer, eau gazeuse, café au lait, bain de foule, saut en parachute, cage à oiseaux, coup de fil, crème brûlée, lit superposé, table de nuit, trou de mémoire, bonnet de bain, maillot de bain, bataille navale, feu de camp, marché aux puces, permis de conduire, carte bancaire, heure de pointe, clin d'œil, chair de poule, tête en l'air, dernier métro, poisson d'avril, voiture électrique, langue étrangère, prise de courant, stylo à bille, panneau solaire, terrain de camping, arbitre de chaise, coup franc, pièce montée`);
+// ---------- Blind test : mélodies du domaine public (tempo, notes/durée ; _ = silence) ----------
+const MEL=`Au clair de la lune||170|C4 C4 C4 D4 E4/2 D4/2 C4 E4 D4 D4 C4/4
+Frère Jacques||180|C4 D4 E4 C4 C4 D4 E4 C4 E4 F4 G4/2 E4 F4 G4/2
+L'Hymne à la joie (Beethoven)|hymne à la joie;ode à la joie;9e symphonie;neuvième symphonie|150|E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4/1.5 D4/.5 D4/2
+Vive le vent|jingle bells|200|E4 E4 E4/2 E4 E4 E4/2 E4 G4 C4/1.5 D4/.5 E4/4
+Douce nuit|silent night|120|G4/1.5 A4/.5 G4 E4/3 G4/1.5 A4/.5 G4 E4/3 D5/2 D5 B4/3 C5/2 C5 G4/3
+La Lettre à Élise (Beethoven)|lettre à élise;für elise;fur elise|300|E5 D#5 E5 D#5 E5 B4 D5 C5 A4/3 C4 E4 A4 B4/3 E4 G#4 B4 C5/3
+Une petite musique de nuit (Mozart)|petite musique de nuit;eine kleine nachtmusik|140|G4 _/.5 D4/.5 G4 _/.5 D4/.5 G4/.5 D4/.5 G4/.5 B4/.5 D5/2 C5 _/.5 A4/.5 C5 _/.5 A4/.5 C5/.5 A4/.5 F#4/.5 A4/.5 D4/2
+La Cinquième Symphonie (Beethoven)|cinquième symphonie;5e symphonie;symphonie du destin|170|G4/.5 G4/.5 G4/.5 D#4/3 _/.5 F4/.5 F4/.5 F4/.5 D4/4
+La Marche turque (Mozart)|marche turque|480|B4 A4 G#4 A4 C5/2 _/2 D5 C5 B4 C5 E5/2 _/2 F5 E5 D#5 E5 B5 A5 G#5 A5 B5 A5 G#5 A5 C6/4
+Le Lac des cygnes (Tchaïkovski)|lac des cygnes|200|E5/4 A4 B4 C5 D5 E5/3 C5 E5/3 C5 E5/3 A4 C5 A4 F4 C5 A4/4
+Dans l'antre du roi de la montagne (Grieg)|antre du roi de la montagne;peer gynt;roi de la montagne|270|A3 B3 C4 D4 E4 C4 E4/2 D#4 B3 D#4/2 D4 A#3 D4/2 A3 B3 C4 D4 E4 C4 E4 A4 G4 E4 C4 E4 G4/4
+Toréador, dans Carmen (Bizet)|toréador;carmen;air du toréador|180|C5/2 D5/1.5 C5/.5 A4/2 A4/2 A4/1.5 G4/.5 A4/1.5 A#4/.5 A4/4 A#4/2 G4/1.5 C5/.5 A4/4 F4/2 D4/1.5 G4/.5 C4/4
+Le French cancan (Offenbach)|french cancan;cancan;can-can;orphée aux enfers;galop infernal|420|C5/2 D5 F5 E5 D5 G5/2 G5/2 G5 A5 E5 F5 D5/2 D5/2 D5 F5 E5 D5 C5 C6 B5 A5 G5 F5 E5 D5
+Le Beau Danube bleu (Strauss)|beau danube bleu;danube bleu|170|C4 C4 E4 G4 G4/2 G5 G5/2 E5 E5/2 C4 C4 E4 G4 G4/2 G5 G5/2 F5 F5/2
+Le Printemps, Les Quatre Saisons (Vivaldi)|printemps;quatre saisons;4 saisons|210|C5 E5 E5 E5 D5/.5 C5/.5 G5/3 G5/.5 F5/.5 E5 E5 E5 D5/.5 C5/.5 G5/3
+La Marseillaise|hymne français;hymne national|110|D4/.25 D4/.75 D4/.25 G4 G4 A4 A4 D5/1.5 B4/.5 G4/.75 G4/.25 B4/.75 G4/.25 E4 C5/2 A4/.75 F#4/.25 G4/2
+La Marche nuptiale (Wagner)|marche nuptiale;chœur des fiançailles;lohengrin;mariage|85|C4 F4/.75 F4/.25 F4/2 C4 G4/.75 E4/.25 F4/2 C4 F4/.75 A#4/.25 A#4 A4/.75 G4/.25 F4 E4/.75 F4/.25 G4/2
+Sur le pont d'Avignon|pont d'avignon|170|F4 F4 F4/2 G4 G4 G4/2 A4 A#4 C5 F4 E4 F4 G4 C4
+Joyeux anniversaire|happy birthday;bon anniversaire|130|G4/.75 G4/.25 A4 G4 C5 B4/2 G4/.75 G4/.25 A4 G4 D5 C5/2
+Mon beau sapin|o tannenbaum|100|C4/.5 F4/.75 F4/.25 F4 G4 A4/.75 A4/.25 A4/1.5 A4/.5 G4/.5 A4/.5 A#4 E4 G4 F4
+Toccata et fugue en ré mineur (Bach)|toccata;toccata et fugue|90|A5/.25 G5/.25 A5/3 _ G5/.25 F5/.25 E5/.25 D5/.25 C#5 D5/3
+Korobeïniki, la musique de Tetris|korobeiniki;tetris;musique de tetris|150|E5 B4/.5 C5/.5 D5 C5/.5 B4/.5 A4 A4/.5 C5/.5 E5 D5/.5 C5/.5 B4/1.5 C5/.5 D5 E5 C5 A4 A4/2
+Guillaume Tell, la chevauchée (Rossini)|guillaume tell;ouverture de guillaume tell;william tell|520|G4 G4 G4/2 G4 G4 G4/2 G4 G4 C5/2 D5/2 E5/2 G4 G4 G4/2 G4 G4 C5/2 E5 E5 D5/2 B4/2 G4/2
+Alouette, gentille alouette|alouette|150|G4/1.5 A4/.5 B4 B4 A4/.5 G4/.5 A4/.5 B4/.5 G4 D4
+Ah ! vous dirai-je, maman|ah vous dirai-je maman;twinkle twinkle;quand trois poules vont au champ|160|C4 C4 G4 G4 A4 A4 G4/2 F4 F4 E4 E4 D4 D4 C4/2
+Greensleeves||160|A4 C5/2 D5 E5/1.5 F5/.5 E5 D5/2 B4 G4/1.5 A4/.5 B4 C5/2 A4 A4/1.5 G#4/.5 A4 B4/2 G#4 E4/2
+Bella ciao||260|E4 A4 B4 C5 A4/4 E4 A4 B4 C5 A4/4 E4 A4 B4 C5/2 B4 A4 C5/2 B4 A4 E5/2 E5/2 E5/2
+Oh When the Saints|when the saints;when the saints go marching in|200|C4 E4 F4 G4/5 C4 E4 F4 G4/5 C4 E4 F4 G4/2 E4/2 C4/2 E4/2 D4/4
+La Cucaracha|cucaracha|150|C4/.5 C4/.5 C4/.5 F4/1.5 A4 C4/.5 C4/.5 C4/.5 F4/1.5 A4 _/.5 F4/1.5 F4/.5 E4/.5 E4/.5 D4/.5 D4/.5 C4/2`.split("\n").map(x=>{const[t,a,b,n]=x.split("|");return{t,a:a?a.split(";"):[],b:+b,n:n.split(" ")}});
+const CHANSONS=`Allumer le feu|Johnny Hallyday
+Que je t'aime|Johnny Hallyday
+L'Envie|Johnny Hallyday
+Je te donne|Jean-Jacques Goldman
+Quand la musique est bonne|Jean-Jacques Goldman
+Envole-moi|Jean-Jacques Goldman
+La Vie en rose|Édith Piaf
+Non, je ne regrette rien|Édith Piaf
+Pour que tu m'aimes encore|Céline Dion
+My Heart Will Go On|Céline Dion
+Alors on danse|Stromae
+Papaoutai|Stromae
+Formidable|Stromae
+Les Lacs du Connemara|Michel Sardou
+La Maladie d'amour|Michel Sardou
+Je vais t'aimer|Michel Sardou
+Alexandrie Alexandra|Claude François
+Comme d'habitude|Claude François
+Magnolias for Ever|Claude François
+Les Champs-Élysées|Joe Dassin
+L'Été indien|Joe Dassin
+Siffler sur la colline|Joe Dassin
+Foule sentimentale|Alain Souchon
+L'Aventurier|Indochine
+J'ai demandé à la lune|Indochine
+Partenaire particulier|Partenaire particulier
+Voyage, voyage|Desireless
+Joe le taxi|Vanessa Paradis
+Les Démons de minuit|Images
+Femme libérée|Cookie Dingler
+Mistral gagnant|Renaud
+Laisse béton|Renaud
+La Bohème|Charles Aznavour
+Emmenez-moi|Charles Aznavour
+Ne me quitte pas|Jacques Brel
+Les Copains d'abord|Georges Brassens
+Il est libre Max|Hervé Cristiani
+Je l'aime à mourir|Francis Cabrel
+Petite Marie|Francis Cabrel
+Résiste|France Gall
+Ella, elle l'a|France Gall
+Le Lion est mort ce soir|Henri Salvador
+Santiano|Hugues Aufray
+Dernière danse|Indila
+Balance ton quoi|Angèle
+Djadja|Aya Nakamura
+Je veux|Zaz
+Sous le vent|Garou et Céline Dion
+Belle|Notre-Dame de Paris
+Les Rois du monde|Roméo et Juliette
+Billie Jean|Michael Jackson
+Thriller|Michael Jackson
+We Will Rock You|Queen
+Bohemian Rhapsody|Queen
+We Are the Champions|Queen
+Dancing Queen|ABBA
+Mamma Mia|ABBA
+Eye of the Tiger|Survivor
+The Final Countdown|Europe
+Staying Alive|Bee Gees
+YMCA|Village People
+I Will Survive|Gloria Gaynor
+Hotel California|Eagles
+Satisfaction|The Rolling Stones
+Yellow Submarine|The Beatles
+Hey Jude|The Beatles
+Highway to Hell|AC/DC
+Smells Like Teen Spirit|Nirvana
+Seven Nation Army|The White Stripes
+Shape of You|Ed Sheeran
+Rolling in the Deep|Adele
+Get Lucky|Daft Punk
+One More Time|Daft Punk
+Uptown Funk|Mark Ronson et Bruno Mars
+Despacito|Luis Fonsi
+Waka Waka|Shakira
+Macarena|Los del Río
+Libérée, délivrée|La Reine des neiges
+Hakuna Matata|Le Roi lion
+Ce rêve bleu|Aladdin
+Gangnam Style|Psy
+Happy|Pharrell Williams`.split("\n").map(x=>{const[t,b]=x.split("|");return{t,by:b,a:[]}});
+const BAC=L(`un prénom, un animal, un pays, une ville, un métier, un fruit ou un légume, un plat, un objet de la maison, un sport, une marque, un film, un chanteur ou un groupe, quelque chose qui fait peur, quelque chose de rouge, un truc dans un sac à dos, un truc qu'on voit dans un parc d'attractions, un vêtement, une insulte gentille, un personnage de fiction, un mot dans une chanson, une raison d'être en retard, quelque chose qui roule, quelque chose qui sent mauvais, une boisson, un cadeau raté, quelque chose de froid, un moyen de transport, une partie du corps, un dessert, une excuse pour doubler la file`),LETTRES="ABCDEFGHIJLMNOPRSTV";
+const ANIMAUX=L("LION,TIGRE,OURS,PANDA,ZEBRE,LOUP,LAPIN,HIBOU,KOALA,SINGE,RENARD,CASTOR,LAMA,PUMA,MORSE,CYGNE,DINDE,TAUPE,FAUCON,MOUTON,CHAMEAU,GIRAFE,PHOQUE,CANARD,CRABE,BALEINE,REQUIN,ECUREUIL,GORILLE,PERDRIX,LEZARD,DAUPHIN,BELETTE,COCHON,CHEVAL,VACHE,POULE,FOURMI,ABEILLE,CIGALE");
+const PACKS=["Famille","Mélange","Corsé","Parc"],PK=[FACILE,FACILE.concat(CORSE),CORSE,PARC];
+const TP=[["Personnages",PERSOS],["Enfants",FACILE],["Mélange",PERSOS.concat(FACILE,PARC2)],["Parc",PARC2]];
+const GAMES=[
+{id:"briques",n:"Les Briques",d:"Fais deviner le mot en un minimum d'indices.",w:"2, ou 4 à 8 joueurs, façon Pyramide",r:`<p><b>L'émission complète</b> enchaîne quatre énigmes, le ping-pong, les noms propres et la Grande Pyramide. Chaque épreuve se joue aussi seule. Deux duos s'affrontent.</p><ul><li><b>Énigmes.</b> 13 briques pour faire deviner 5 mots. Avant chaque mot, on annonce ses briques ; elles sont dépensées dans tous les cas. 1 point par mot. Les cinq trouvés : chaque brique restante donne 1 point. Un mot perdu : le dernier prend toutes les briques. Les mots trouvés complètent ensuite la phrase, et la solution rapporte 1 point.</li><li><b>Ping-pong.</b> Un mot commun aux deux équipes, un indice chacun son tour. 5 briques au plus par mot, 13 en tout, 1 point au duo qui trouve.</li><li><b>Noms propres.</b> Enchères jusqu'à 3 briques. Raté : le point va à l'adversaire.</li><li><b>Grande Pyramide.</b> 6 expressions en 60 secondes, 1 point chacune. Un mot interdit et tout s'arrête.</li></ul><p><b>Duel d'enchères</b></p><ul><li>Deux équipes, rouge et bleue. À chaque manche, un donneur par équipe voit le <b>même mot</b>.</li><li>Les deux donneurs s'affrontent aux enchères : « je le fais en 4 briques », « en 3 »… Une brique = un indice. Le plus bas joue.</li><li>Un indice = <b>un seul mot</b>. Le partenaire propose une réponse après chaque indice.</li><li>Trouvé : 1 brique rapporte 6 points, 2 en rapportent 5, jusqu'à 6 briques pour 1 point.</li><li>Raté : l'autre équipe a une seule proposition pour voler 3 points.</li><li>Première équipe à 20 points.</li></ul><p><b>Interdits :</b> mot de la même famille, traduction, épeler, gestes.</p><p style="margin:10px 0"><b>La Montée</b> se joue à partir de 2, en coopération : 6 mots à faire trouver avec 18 briques en tout.</p>`},
+{id:"pile",n:"Pile Poil",d:"Fais trouver ton mot au bon indice, ni avant ni après.",w:"3 à 8 joueurs, façon Maudit Mot Dit",r:`<ul><li>Chacun son tour, le donneur voit deux mots avec chacun un nombre d'indices. Il en choisit un et annonce <b>seulement le nombre</b>.</li><li>Il donne ses indices un par un, un seul mot à la fois. Après chaque indice, chaque joueur peut proposer une réponse.</li><li>Trouvé pile au dernier indice : donneur <b>et</b> devineur marquent ce nombre de points.</li><li>Trouvé trop tôt : seul le devineur marque, autant de points que d'indices donnés.</li><li>Pas trouvé : zéro pour tout le monde.</li><li>Un indice sans aucun rapport, à la majorité : boulet, un point de moins pour le donneur.</li><li>La partie dure deux tours de table.</li></ul><p style="margin-bottom:10px"><b>Interdits :</b> mot de la même famille, traduction, épeler.</p>`},
+{id:"tours",n:"Trois Tours",d:"Les mêmes cartes trois fois : décrire, un mot, mimer.",w:"4 joueurs ou plus, façon Time's Up",r:`<ol><li><b>On décrit.</b> Parlez librement, sans dire un mot de la carte.</li><li><b>Un seul mot</b> par carte, et une seule réponse.</li><li><b>On mime.</b> Gestes et bruitages, sans parler. Dans une file serrée : les mains et le visage suffisent.</li></ol><ul><li>Les équipes jouent chacune leur tour contre la montre. Dans une équipe, changez de donneur à chaque passage.</li><li>Les cartes trouvées sont gagnées ; quand il n'en reste plus, on les reprend toutes pour le tour suivant.</li><li>Au tour 1, une carte inconnue se remplace. Aux tours 2 et 3, on peut passer.</li><li>La file avance ? Appuyez sur « Ça avance ! » : le chrono s'arrête et la carte se cache.</li></ul>`},
+{id:"blind",n:"Blind test",d:"Reconnais l'air, au buzzer ou par écrit.",w:"2 à 8 joueurs",r:`<ul><li><b>Mélodies :</b> le téléphone joue des airs connus, au son d'un petit synthé.</li><li><b>On fredonne :</b> à tour de rôle, un joueur voit un titre et le fredonne sans les paroles.</li>${document.documentElement.dataset.web==="1"?"<li><b>YouTube automatique :</b> la musique démarre toute seule, avec notre sélection ou ta playlist. Il faut du réseau, et une pub peut s'inviter.</li>":""}<li><b>YouTube avec un DJ :</b> à tour de rôle, un DJ ouvre le morceau dans YouTube ou YouTube Music et les autres devinent. Il faut du réseau, et le DJ ne marque pas de point.</li><li><b>Nos musiques :</b> choisis des fichiers audio de ton téléphone. Nomme-les « Artiste - Titre » pour que la réponse soit reconnue. Ils restent sur ton appareil.</li><li><b>Oral :</b> tape sur ton nom pour buzzer, réponds à voix haute, puis vérifiez. 1 point, et 1 pour celui qui fredonne.</li><li><b>Écrit :</b> 2 points si tu tapes le titre, 1 point avec les 4 propositions. Les petites fautes sont acceptées.</li><li>Chacun son téléphone : la réponse est écrite, et chacun peut écouter la mélodie avec ses écouteurs.</li></ul><p style="margin-bottom:10px">Pas de son sur iPhone ? Coupe le mode silencieux.</p>`},
+{id:"bac",n:"Petit bac",d:"Une lettre, des catégories, et on se dépêche.",w:"2 à 8 joueurs",r:`<ul><li><b>Un seul téléphone :</b> une lettre et une catégorie. Le premier qui crie un mot valable marque 1 point.</li><li><b>Chacun le sien :</b> la même lettre et cinq catégories s'affichent partout. 90 secondes pour écrire, puis on compare : 2 points si le mot est unique, 1 si quelqu'un a le même.</li></ul>`},
+{id:"qui",n:"Qui suis-je ?",d:"Devine ton personnage à coups de oui ou non.",w:"2 à 8 joueurs",r:`<ul><li><b>Un seul téléphone :</b> pose-le sur ton front et pose des questions fermées, 10 au plus. Moins tu en poses, plus tu marques.</li><li><b>Chacun le sien :</b> ton écran montre le personnage des autres, jamais le tien. Le premier qui se trouve a gagné.</li></ul>`}];
+const G=id=>GAMES.find(g=>g.id===id);
+// ---------- Outils ----------
+const WEB=document.documentElement.dataset.web==="1",$=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const rng=str=>{let h=2166136261;for(const c of str)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h=h+0x6D2B79F5|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
+const shuf=(a,r=Math.random)=>{a=[...new Set(a)];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pl=(n,w)=>n+" "+w+(Math.abs(n)>1?"s":"");
+const KEY="zigzag1";let S={v:"home",set:{g:"briques",mode:"one",vr:"emission",n:4,pack:1,me:1,code:"",names:[],src:"mel",ans:"oral",len:10},tset:{n:2,c:30,s:45,pack:0,own:"",names:[]},p:null,m:null,t:null,seen:[],best:null,e:null,k:null,d:null,b:null,q:null,seenE:[],hash:""};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const newCode=()=>{const s=S.set;s.word=ANIMAUX[Math.floor(Math.random()*ANIMAUX.length)]};
+const suf=s=>s.g==="blind"?(s.src==="fred"?"F":s.src==="yt"?"Y":s.src==="auto"?"A":"M"):s.g==="bac"?"B":s.g==="qui"?"Q":s.g==="briques"&&s.vr==="emission"?"E":s.pack+1+(s.g==="pile"?4:0);const codeOf=s=>s.word+(suf(s)==="E"?4:s.n)+suf(s),MIN={briques:4,pile:3,blind:2,bac:2,qui:2};
+const readCode=t=>{const m=t.toUpperCase().normalize("NFD").replace(/[^A-Z0-9]/g,"").match(/^([A-Z]+)([2-8])([1-8EMFYABQ])$/);if(!m||!ANIMAUX.includes(m[1]))return null;const x={M:"blind",F:"blind",Y:"blind",...(WEB?{A:"blind"}:{}),B:"bac",Q:"qui",E:"briques"}[m[3]],k=x?0:m[3]-1;if(k!==k)return null;const g=x||(k>3?"pile":"briques");if(+m[2]<MIN[g])return null;return{word:m[1],n:+m[2],pack:k%4,g,src:m[3]==="F"?"fred":m[3]==="Y"?"yt":m[3]==="A"?"auto":"mel",vr:m[3]==="E"?"emission":"duel"}};
+let dk,dkey;const deck=p=>{const k=p.g+p.code;if(k!==dkey){dkey=k;dk=shuf(PK[p.pack],rng(k))}return dk};
+const at=(p,i)=>{const d=deck(p);return d[i%d.length]};
+const nm=(p,i)=>p.me===i+1&&!p.names[i]?"Toi":esc(p.names[i]||"Joueur "+(i+1));
+const seg=(k,opts,v,c="")=>`<div class="seg ${c}">${opts.map(([x,l])=>`<button data-a="opt" data-k="${k}" data-v="${x}" aria-pressed="${x==v}" class="${x==v?"on":""}">${l}</button>`).join("")}</div>`;
+const fs=(l,b)=>`<fieldset><legend>${l}</legend>${b}</fieldset>`;
+const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>[a+i,a+i]);
+const top=(t,back="home")=>`<div class="top"><button data-a="${back}" aria-label="Retour à l'accueil">←</button><h2>${t}</h2><button data-a="rules">Règles</button></div>`;
+const hold=(cov,sec)=>`<button class="hold" id="hold"><span class="cov"><span class="word" style="font-size:28px">${cov}</span><br>Garde le doigt appuyé pour voir</span><span class="sec">${sec}</span></button>`;
+const packs=()=>fs("Mots",seg("pack",PACKS.map((x,i)=>[i,x]),S.set.pack,"q"));
+const names=(n,ph,o)=>`<details ${o.names.some(Boolean)?"open":""}><summary style="font-weight:800;min-height:44px;cursor:pointer">Donner des noms</summary><div style="display:grid;gap:8px">${range(0,n-1).map(([i])=>`<input id="nm${i}" data-nm="${i}" maxlength="16" aria-label="${ph} ${i+1}" placeholder="${ph} ${i+1}" value="${esc(o.names[i]||"")}">`).join("")}</div></details>`;
+// ---------- Vues ----------
+const V={
+setup(){const s=S.set,b=s.g==="briques",nw=["blind","bac","qui"].includes(s.g),fl=s.g==="blind"&&s.src==="files",au=s.g==="blind"&&s.src==="auto",pl2=au&&s.sel==="pl";let h=top(s.mode==="join"?"Rejoindre":G(s.g).n);
+ if(s.mode==="join"){const c=readCode(s.code);return h+fs("Code de la partie",`<input id="code" autocapitalize="characters" autocomplete="off" autocorrect="off" placeholder="Exemple : LION42" value="${esc(s.code)}" style="font-size:24px;text-align:center">`)+`<div id="after">${after(c)}</div>`}
+ if(b)h+=fs("Épreuve",seg("vr",VRS,s.vr,"q"));
+ if(s.g==="blind")h+=fs("Musique",seg("src",[["mel","Mélodies"],["fred","On fredonne"],...(WEB?[["auto","YouTube automatique"]]:[]),["yt",WEB?"YouTube, avec un DJ":"YouTube"],["files","Nos musiques"]],s.src,"q"))+(fl?fs("Fichiers audio de ce téléphone",`<input id="files" type="file" accept="audio/*" multiple><p>${FILES.length>1?FILES.length+" morceaux prêts.":"Choisis au moins deux morceaux. Ils restent sur ton appareil."}</p>`):"");
+ if(au)h+=fs("Morceaux de",seg("sel",[["base","Notre sélection"],["pl","Ma playlist"]],s.sel||"base","q"))+(pl2?fs("Lien de la playlist YouTube ou YouTube Music",`<input id="pl" inputmode="url" autocomplete="off" placeholder="https://music.youtube.com/playlist?list=…" value="${esc(s.pl||"")}"><p id="plm">${plId(s.pl)?"Lien reconnu.":"La playlist doit être publique ou non répertoriée."}</p>`):`<p>${AUTO.length} tubes, du réseau et c'est parti.</p>`);
+ const show=b&&PARTS[s.vr],solo=b&&!["duel","emission"].includes(s.vr)||fl||pl2;
+ if(!solo)h+=fs("Téléphones",seg("mode",[["one","Un seul pour tous"],["new","Chacun le sien"]],s.mode,"q"))+`<button data-a="joinhome">J'ai déjà un code</button>`;
+ const nu=s.mode==="new"&&!solo,cd=`<div class="info"><span>Code à taper sur les autres téléphones</span><div class="big code">${codeOf(s)}</div><button class="go" data-a="inv" data-v="${codeOf(s)}">Inviter : QR code, WhatsApp</button></div>`;
+ if(show)return h+(nu?cd+`<p>Ce téléphone mène le jeu et compte les points. Les autres affichent les mots aux donneurs.</p>`:`<p>Deux duos. Passez le téléphone au donneur, qui garde le doigt appuyé pour voir le mot.</p>`)+`<button class="go" data-a="goshow">Commencer</button>`;
+ if(b&&s.vr==="montee")return h+packs()+`<button class="go" data-a="gomontee">Commencer</button>`;
+ h+=fs("Joueurs",seg("n",range(MIN[s.g],8),s.n,"n"));if(!nw)h+=packs();
+ if(s.g==="blind"&&!nu)h+=(pl2?"":fs("Réponses",seg("ans",[["oral","À l'oral, au buzzer"],["ecrit","Par écrit"]],s.ans,"q")))+fs("Morceaux",seg("len",[[5,"5"],[10,"10"],[20,"20"]],s.len));
+ if(nu&&au)h+=cd+`<p>Ce téléphone sert d'enceinte : il lance la musique et montre les réponses. Les autres écrivent sur le leur.</p>`;else if(nu)h+=cd+fs("Je suis le joueur",seg("me",range(1,s.n),s.me,"n"))+`<p>${b?"Impairs : équipe rouge. Pairs : équipe bleue. ":""}${nw?"Chaque téléphone compte ses propres points.":"Ton téléphone comptera les points."}</p>`;
+ return h+names(s.n,"Joueur",s)+`<button class="go" data-a="${nw?"gog":"gop"}" ${fl&&FILES.length<2||pl2&&!plId(s.pl)?"disabled":""}>Commencer</button>`},
+play(){const p=S.p;return p.g==="briques"?duel(p):pile(p)},
+montee(){const m=S.m,cur=m.words[m.i],W=[100,84,68,52,36,20];let h=top("La Montée")+`<div class="pyr" role="img" aria-label="${m.i} étages sur 6">${[5,4,3,2,1,0].map(i=>`<i style="width:${W[i]}%" class="${i<m.i?"ok":i===m.i&&!m.over?"cur":""}"></i>`).join("")}</div>`;
+ if(m.over)return h+`<div class="card"><div><p class="word">${m.i>5?"Sommet atteint !":"La pyramide s'écroule"}</p><p>${m.i>5?`Il vous reste ${pl(m.b,"brique")}. Record : ${S.best}.`:`${pl(m.i,"étage")} sur 6. Le mot était « ${esc(cur)} ».`}</p></div></div><button class="go" data-a="gomontee">Rejouer</button>`;
+ return h+`<div class="score"><div>Briques restantes<b>${m.b}</b></div><div>Étage<b>${m.i+1} / 6</b></div></div>`+hold("Le mot",`<span class="word">${esc(cur)}</span>`)+(m.b?`<button class="go" data-a="mi">Je donne un indice, une brique</button><div class="two"><button data-a="mok" ${m.u?"":"disabled"}>Trouvé !</button><button data-a="mpass" ${m.b<2?"disabled":""}>Changer de mot, 2 briques</button></div>`:`<p>C'était la dernière brique : une seule réponse.</p><div class="two"><button class="go" data-a="mok">Trouvé !</button><button data-a="mko">Raté</button></div>`)+(m.h.length?`<button data-a="mundo">Annuler</button>`:"")},
+tsetup(){const s=S.tset;return top("Trois Tours")+fs("Équipes",seg("tn",range(2,4),s.n,"n"))+fs("Cartes",seg("tc",[[20,"20, court"],[30,"30"],[40,"40, longue file"]],s.c))+fs("Temps par passage",seg("ts",[[30,"30 s"],[45,"45 s"],[60,"60 s"]],s.s))+fs("Paquet",seg("tp",TP.map((x,i)=>[i,x[0]]),s.pack,"q"))+fs("Vos cartes à vous, une par ligne",`<textarea id="own" rows="3" placeholder="Prénoms, blagues de famille, lieux…">${esc(s.own)}</textarea>`)+names(s.n,"Équipe",s)+`<button class="go" data-a="got">Commencer</button>`},
+tours(){const t=S.t,R=["On décrit","Un seul mot","On mime"],T=t.teams,tot=x=>x.s.reduce((a,b)=>a+b,0),mx=Math.max(...T.map(tot));
+ const sc=`<div class="score">${T.map((x,i)=>`<div class="${(t.ph==="end"?tot(x)===mx:i===t.cur)?"lead":""}">${esc(x.name)}<b>${tot(x)}</b></div>`).join("")}</div>`;
+ const time=`<div class="time" id="time">${Math.ceil(t.left/1000)}</div><div class="bar"><i id="tb" style="width:${t.left/t.max*100}%"></i></div>`;
+ if(t.ph==="play")return time+`<div class="card" style="min-height:38vh"><p class="word">${esc(t.pool[0])}</p></div><button class="go" style="min-height:96px;font-size:28px" data-a="tok">Trouvé !</button><div class="two">${t.r?`<button data-a="tpass" ${t.pool.length<2?"disabled":""}>Passer</button>`:`<button data-a="tswap" ${t.res.length?"":"disabled"}>Remplacer la carte</button>`}<button data-a="tpause">Ça avance !</button></div>`;
+ if(t.ph==="pause")return time+`<div class="info"><h2>Pause</h2><p>Avancez tranquillement. La carte est cachée et le chrono attend.</p></div><button class="go" data-a="tgo">Reprendre</button>`;
+ if(t.ph==="check")return top("Vérification","home")+`<p>Touchez une carte pour corriger, puis validez.</p>${t.got.map((x,i)=>`<button class="chk ${x[1]?"on":""}" aria-pressed="${x[1]}" data-a="tchk" data-v="${i}">${esc(x[0])}${x[2]?" (au gong)":""}</button>`).join("")||"<p>Aucune carte trouvée.</p>"}<button class="go" data-a="tval">Valider, ${pl(t.got.filter(x=>x[1]).length,"point")}</button>`;
+ if(t.ph==="end")return top("Fin de partie")+sc+`<div class="card"><div><p class="word">${T.filter(x=>tot(x)===mx).map(x=>esc(x.name)).join(" et ")}</p><p>${T.filter(x=>tot(x)===mx).length>1?"Égalité parfaite !":"Victoire !"}</p></div></div>${T.map(x=>`<p><b>${esc(x.name)}</b> : décrire ${x.s[0]}, un mot ${x.s[1]}, mimer ${x.s[2]}</p>`).join("")}<button class="go" data-a="tagain">Nouvelle partie</button>`;
+ return top("Tour "+(t.r+1)+" sur 3")+sc+`<div class="card"><div><p class="word">${R[t.r]}</p><p>${["Tout est permis, sauf les mots de la carte.","Un mot par carte, une seule réponse.","Gestes et bruitages, sans parler."][t.r]}</p></div></div><p style="text-align:center">Donne le téléphone à <b>${esc(T[t.cur].name)}</b>. Encore ${pl(t.pool.length,"carte")}.</p><button class="go" data-a="tgo">C'est parti</button>`}
+};
+const after=c=>c?`<div style="display:grid;gap:16px"><p><b>${G(c.g).n}</b>${c.vr==="emission"?", l'émission complète":`, ${c.n} joueurs`}</p>${c.vr==="emission"?"<p>Ce téléphone montrera les mots aux donneurs.</p>":fs("Je suis le joueur",seg("me",range(1,c.n),Math.min(S.set.me,c.n),"n"))}<button class="go" data-a="gop">Rejoindre</button></div>`:`<p>Tape le code affiché sur le téléphone de celui qui a créé la partie.</p>`;
+const nav=p=>`<div class="top"><button data-a="prev" ${p.r<2?"disabled":""} aria-label="Manche précédente">‹</button><p style="flex:1;text-align:center"><b>Manche ${p.r}</b>${p.me?`<br>Code ${p.code}`:""}</p>${p.me&&p.lead?`<button data-a="inv" data-v="${p.code}">Inviter</button>`:""}<button data-a="next" aria-label="Manche suivante">›</button></div>`;
+const foot=p=>p.lead?(p.log.length?`<button data-a="undo">Annuler la dernière manche</button>`:""):`<button class="go" data-a="next">Manche suivante</button><p>Tous les téléphones doivent afficher le même numéro de manche.</p>`;
+const duel=p=>{const r=p.r-1,red=[],blu=[];for(let i=0;i<p.n;i++)(i%2?blu:red).push(i);const a=red[r%red.length],b=blu[r%blu.length],w=at(p,r),me=p.me-1,TN=["Rouges","Bleus"];
+ let h=top("Les Briques");if(p.lead){h+=`<div class="score">${TN.map((x,i)=>`<div class="${p.sc[i]>=20?"lead":""}">${x}<b>${p.sc[i]}</b></div>`).join("")}</div>`;const win=p.sc.findIndex(x=>x>=20);if(win>=0)return h+`<div class="card"><p class="word">Les ${TN[win]} gagnent !</p></div><button class="go" data-a="again">Nouvelle partie</button>`+foot(p)}
+ h+=nav(p)+`<div class="info"><p>Donneurs : <b>${nm(p,a)}</b> (rouge) et <b>${nm(p,b)}</b> (bleu)</p><p>Les ${TN[r%2].toLowerCase()} annoncent en premier.</p></div>`;
+ h+=!p.me||me===a||me===b?hold(p.me?"Ton mot secret":"Pour les deux donneurs",`<span class="word">${esc(w)}</span>`):`<div class="card"><div><p class="word">Tu devines</p><p>Équipe ${me%2?"bleue":"rouge"}. Écoute les enchères, puis les indices de ton donneur.</p></div></div>`;
+ if(p.lead){const d=p.d;h+=fs("Qui joue ?",seg("dt",[[0,"Rouges"],[1,"Bleus"]],d.t))+fs("En combien de briques ?",`<div class="bricks">${range(1,6).map(([i])=>`<button data-a="opt" data-k="db" data-v="${i}" aria-pressed="${i===d.b}" class="${i<=d.b?"on":""}">${i}</button>`).join("")}</div>`)+`<button class="go" data-a="dok" ${d.t==null||!d.b?"disabled":""}>Trouvé${d.b?", +"+(7-d.b):""}</button><div class="two"><button data-a="dst" ${d.t==null?"disabled":""}>Raté, mot volé +3</button><button data-a="dno">Raté, personne</button></div>`}
+ return h+foot(p)};
+const pcard=p=>{const q=rng("n"+p.code+p.r),A=[[5,2],[4,2],[4,3],[3,2],[5,3],[4,1]][Math.floor(q()*6)];return[[at(p,p.r*2-2),A[0]],[at(p,p.r*2-1),A[1]]]};
+const pile=p=>{const g=(p.r-1)%p.n,c=pcard(p),me=p.me-1;let h=top("Pile Poil");
+ if(p.lead){const mx=Math.max(...p.sc);h+=`<div class="score">${p.sc.map((x,i)=>`<div class="${x===mx&&x>0?"lead":""}">${nm(p,i)}<b>${x}</b></div>`).join("")}</div>`;
+ if(p.r>p.n*2)return h+`<div class="card"><div><p class="word">${p.sc.map((x,i)=>x===mx?nm(p,i):0).filter(Boolean).join(" et ")}</p><p>en tête avec ${pl(mx,"point")}</p></div></div><button class="go" data-a="again">Nouvelle partie</button>`+foot(p)}
+ else if(p.r>p.n*2)return h+nav(p)+`<div class="card"><p class="word">Fin de partie</p></div><p>Le classement est sur le téléphone qui a créé la partie.</p>`;
+ h+=nav(p);
+ h+=!p.me||me===g?hold(p.me?"À toi de faire deviner":nm(p,g)+" fait deviner",c.map(x=>`<span class="word" style="display:block;font-size:34px">${esc(x[0])}</span><span style="display:block;margin-bottom:14px">en ${pl(x[1],"indice")}</span>`).join(""))+`<p>Choisis un des deux mots et annonce seulement le nombre d'indices.</p>`:`<div class="card"><div><p class="word">${nm(p,g)} fait deviner</p><p>Propose une réponse après chaque indice.</p></div></div>`;
+ if(p.lead){const d=p.d;h+=fs("Annoncé en",seg("dn",c.map(x=>[x[1],pl(x[1],"indice")]),d.n));if(d.n)h+=fs("Trouvé à l'indice",seg("da",range(1,d.n),d.a,"n"))+fs("Trouvé par",seg("dw",range(0,p.n-1).filter(([i])=>i!==g).map(([i])=>[i,nm(p,i)]),d.w));
+ h+=`<button class="go" data-a="pok" ${d.n&&d.a&&d.w!=null?"":"disabled"}>${d.a&&d.a===d.n?`Pile poil ! +${d.n} chacun`:d.a?`Trop tôt, +${d.a} au devineur`:"Valider"}</button><div class="two"><button data-a="pno">Personne n'a trouvé</button><button data-a="pbad">Boulet, −1 au donneur</button></div>`}
+ return h+foot(p)};
+// ---------- Rendu ----------
+// ---------- Invitation : QR code et WhatsApp ----------
+const URLP=WEB?location.origin+location.pathname.replace(/index\.html$/,""):"https://claude.ai/artifact/3X62TMhxnYYSVY4J4kiYC4";
+const invite=c=>{const u=URLP+(c?"#"+c:""),t=c?`Rejoins notre partie Zigzag, code ${c} : ${u}`:`On joue à Zigzag dans la file ? ${u}`;let q="";try{const k=qrcode(0,"M");k.addData(u);k.make();q=k.createSvgTag({cellSize:6,margin:12,scalable:true})}catch{q=`<p>Le QR code n'a pas pu se charger. Utilise le lien ou le code.</p>`}
+ $("dtx").innerHTML=`<h2>${c?"Code "+c:"Inviter à jouer"}</h2><div class="qr" role="img" aria-label="QR code vers ${u}">${q}</div><p>À scanner avec l'appareil photo${c?" : la partie s'ouvre avec le code déjà rempli, il reste à choisir son numéro de joueur":""}.</p><a class="wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(t)}">Envoyer par WhatsApp</a><button data-a="copy" data-v="${esc(u)}">Copier le lien</button>`;if(!$("dlg").open)$("dlg").showModal()};
+// ---------- Pyramide : l'émission ----------
+const TN=["Rouges","Bleus"],VRS=[["emission","L'émission complète"],["enigmes","Les énigmes"],["pp","Le ping-pong"],["np","Les noms propres"],["gp","La Grande Pyramide"],["duel","Duel d'enchères"],["montee","La Montée, dès 2"]];
+const PARTS={enigmes:["en0","en1","en2","en3"],pp:["pp"],np:["np"],gp:["gp0","gp1"]};PARTS.emission=[...PARTS.enigmes,"pp","np","gp0","gp1"];
+const content=code=>{const r=rng("show"+code),e=shuf(ENIG.map((_,i)=>i),r).slice(0,4),pp=shuf(FACILE.concat(CORSE),r).slice(0,5),th=NP[Math.floor(r()*NP.length)],x=shuf(EXPR,r);return{en:e,pp,np:[th[0],shuf(th[1],r).slice(0,4)],gp:[x.slice(0,6),x.slice(6,12)]}};
+const mots=q=>[...q[1].matchAll(/\[(.+?)\]/g)].map(m=>m[1]);
+const PNAME=k=>k[0]==="e"?`Énigme ${+k[2]+1}`:k==="pp"?"Le ping-pong":k==="np"?"Les noms propres":"La Grande Pyramide";
+const initPart=e=>{const k=e.parts[e.i];e.ph="ready";e.left=e.max=60000;e.st=!k?{}:k[0]==="e"?{w:0,b:13,bid:0,got:[]}:k==="pp"?{w:0,b:13,u:0,h:0,first:0}:k==="np"?{w:0,h:1,t:null,bid:0}:{w:0}};
+const estep=f=>{const e=S.e;e.log.push(JSON.stringify([e.i,e.sc,e.st,e.ph,e.left]));if(e.log.length>40)e.log.shift();f(e,e.st)};
+const enext=e=>{e.i++;initPart(e)};
+const bricksLeft=(n,t=13)=>`<div class="wall" role="img" aria-label="${n} briques restantes">${range(1,t).map(([i])=>`<i class="${i<=n?"on":""}"></i>`).join("")}</div>`;
+const bids=(m,v,k,min=1)=>`<div class="bricks" style="grid-template-columns:repeat(${Math.min(7,m-min+1)},1fr)">${range(min,m).map(([i])=>`<button data-a="opt" data-k="${k}" data-v="${i}" aria-pressed="${i===v}" class="${i===v?"on":""}">${i}</button>`).join("")}</div>`;
+const maxBid=st=>st.w===4?st.b:Math.min(7,st.b-(4-st.w));
+const gpView=(e,k)=>{const t=+k[2],x=content(e.code).gp[t],st=e.st;const time=`<div class="time" id="time">${Math.ceil(e.left/1000)}</div><div class="bar"><i id="tb" style="width:${e.left/e.max*100}%"></i></div>`;
+ const py=`<div class="pyr">${[5,4,3,2,1,0].map(i=>`<i style="width:${100-i*15}%" class="${i<st.w?"ok":i===st.w&&e.ph==="play"?"cur":""}"></i>`).join("")}</div>`;
+ if(e.ph==="play")return time+py+`<div class="card"><p class="word">${esc(x[st.w])}</p></div><button class="go" style="min-height:84px;font-size:26px" data-a="gok">Trouvé !</button><div class="two"><button data-a="gko">Mot interdit prononcé</button><button data-a="tpause">Ça avance !</button></div>`;
+ if(e.ph==="pause")return time+`<div class="info"><h2>Pause</h2><p>Le chrono attend.</p></div><button class="go" data-a="tgo">Reprendre</button>`;
+ if(e.ph==="over")return py+`<div class="card"><div><p class="word">${st.w>5?"Grande Pyramide gagnée !":pl(st.w,"expression")+" sur 6"}</p>${st.w<6?`<p>Il manquait : ${x.slice(st.w).map(esc).join(", ")}.</p>`:""}</div></div><button class="go" data-a="enx">Continuer</button>`;
+ return py+`<div class="info"><p><b>Équipe des ${TN[t].toLowerCase()}</b></p><p>Six expressions de deux ou trois mots, 60 secondes. Phrases et gestes autorisés, mais aucun mot de l'expression ni de sa famille, et on ne passe pas.</p></div><button class="go" data-a="tgo">C'est parti</button>`};
+V.show=()=>{const e=S.e,k=e.parts[e.i],c=content(e.code),st=e.st;let h=top(k?PNAME(k):"Résultat")+`<div class="score">${TN.map((x,i)=>`<div class="${e.sc[i]>e.sc[1-i]?"lead":""}">${x}<b>${e.sc[i]}</b></div>`).join("")}</div>`;
+ const undo=e.log.length&&e.ph!=="play"?`<button data-a="eundo">Annuler</button>`:"";
+ if(!k)return h+`<div class="card"><p class="word">${e.sc[0]===e.sc[1]?"Égalité parfaite !":`Les ${TN[+(e.sc[1]>e.sc[0])].toLowerCase()} gagnent !`}</p></div><button class="go" data-a="eagain">Rejouer</button>`+undo;
+ if(e.ph!=="play")h+=`<p style="text-align:center">Épreuve ${e.i+1} sur ${e.parts.length}${e.multi?`, code ${e.code} <button data-a="inv" data-v="${e.code}">Inviter</button>`:""}</p>`;
+ if(k[0]==="g")return h+gpView(e,k)+undo;
+ if(k[0]==="e"){const q=ENIG[c.en[k[2]]],w=mots(q),t=k[2]%2;h+=`<div class="info"><p>${TN[t]}, « ${esc(q[0])} »</p><p>${k[2]<2?"Premier duo : l'un fait deviner, l'autre trouve.":"On échange les rôles dans le duo."}</p></div>`;
+  if(st.w<5){const m=maxBid(st),all=st.w===4&&st.got.length<4;h+=bricksLeft(st.b)+hold(`Mot ${st.w+1} sur 5`,`<span class="word">${esc(w[st.w])}</span>`)+fs(all?"Dernier mot : toutes les briques restantes":"En combien de briques ?",bids(m,all?m:st.bid,"eb",all?m:1))+`<div class="two"><button class="go" data-a="eok" ${all||st.bid?"":"disabled"}>Trouvé +1</button><button data-a="eko" ${all||st.bid?"":"disabled"}>Mot perdu</button></div>`}
+  else{let i=0;const x=esc(q[1]).replace(/\[(.+?)\]/g,(_,m)=>st.got.includes(i++)?`<b>${m}</b>`:"<b>………</b>");h+=(st.got.length===5&&st.b?`<p>Les cinq mots trouvés : ${pl(st.b,"brique")} de bonus !</p>`:"")+`<div class="card"><p style="font-size:21px">${x}</p></div><p>Celui qui devinait propose la solution de l'énigme.</p>`+hold("La solution",`<span class="word">${esc(q[2])}</span>`)+`<div class="two"><button class="go" data-a="sok">Résolue +1</button><button data-a="sko">Pas trouvée</button></div>`}}
+ if(k==="pp"){const m=Math.min(5,st.w===4?5:5,st.b-(4-st.w));h+=`<div class="info"><p>Un mot commun : les donneurs des deux équipes le voient, les partenaires devinent. Un indice chacun son tour.</p></div>`+bricksLeft(st.b-st.u)+hold(`Mot ${st.w+1} sur 5, pour les deux donneurs`,`<span class="word">${esc(c.pp[st.w])}</span>`)+`<p style="text-align:center"><b class="big" style="font-size:28px">La main aux ${TN[st.h].toLowerCase()}</b><br>brique ${st.u+1} sur ${m} pour ce mot</p><button class="go" data-a="ppok">Trouvé par les ${TN[st.h].toLowerCase()} +1</button><button data-a="ppko">${st.u+1>=m?"Raté, mot perdu":"Raté, à l'autre équipe"}</button>`}
+ if(k==="np")h+=`<div class="info"><p>Thème : <b>${esc(c.np[0])}</b></p><p>Les ${TN[st.h].toLowerCase()} annoncent, l'autre équipe peut faire moins. Trois briques au plus.</p></div>`+hold(`Nom ${st.w+1} sur 4, pour les deux donneurs`,`<span class="word">${esc(c.np[1][st.w])}</span>`)+fs("Qui joue ?",seg("et",[[0,"Rouges"],[1,"Bleus"]],st.t))+fs("En combien de briques ?",bids(3,st.bid,"eb"))+`<div class="two"><button class="go" data-a="npok" ${st.t==null||!st.bid?"disabled":""}>Trouvé +1</button><button data-a="npko" ${st.t==null||!st.bid?"disabled":""}>Raté, point à l'autre équipe</button></div>`;
+ return h+undo};
+// Deuxième téléphone : les mots pour les donneurs
+const kcards=code=>{const c=content(code),o=[];c.en.forEach((q,i)=>mots(ENIG[q]).forEach((w,j)=>o.push([`Énigme ${i+1}, ${TN[i%2].toLowerCase()}`,`Mot ${j+1} sur 5, « ${ENIG[q][0]} »`,w])));c.pp.forEach((w,j)=>o.push(["Le ping-pong",`Mot ${j+1} sur 5`,w]));c.np[1].forEach((w,j)=>o.push(["Les noms propres",`${c.np[0]}, nom ${j+1} sur 4`,w]));return o};
+V.kshow=()=>{const k=S.k,L2=kcards(k.code),x=L2[k.i];let h=top("Pyramide")+`<p style="text-align:center">Code ${k.code}, téléphone des donneurs</p>`;
+ if(!x)return h+`<div class="card"><p class="word">La Grande Pyramide</p></div><p>Elle se joue sur le téléphone principal, avec le chrono.</p><button data-a="kprev">Revenir aux mots</button>`;
+ return h+`<div class="info"><h3>${esc(x[0])}</h3><p>${esc(x[1])}</p></div>`+hold("Réservé au donneur",`<span class="word">${esc(x[2])}</span>`)+`<div class="two"><button data-a="kprev" ${k.i?"":"disabled"}>Mot précédent</button><button class="go" data-a="knext">Mot suivant</button></div><p>Les briques et les points se comptent sur le téléphone principal.</p>`};
+// ---------- Son ----------
+let nodes=[],au,FILES=[];
+const audio=()=>{try{ac??=new AudioContext();ac.resume()}catch{}};
+const hush=()=>{try{ytp?.pauseVideo?.()}catch{}nodes.forEach(o=>{try{o.stop()}catch{}});nodes=[];if(au){au.pause();au=null}};
+const SEMI={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+const playMel=m=>{hush();audio();if(!ac)return;let t=ac.currentTime+.08;const b=60/m.b;for(const x of m.n){const[p,d=1]=x.split("/"),len=d*b;if(p!=="_"){const f=440*2**((SEMI[p[0]]+(p[1]==="#"?1:0)+12*(+p.at(-1)+1)-69)/12);[[1,"triangle",.32],[2,"sine",.09]].forEach(([k,ty,v])=>{const o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.value=f*k;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+Math.max(.09,len*.96));o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len);nodes.push(o)})}t+=len}};
+const idb=f=>new Promise(r=>{try{const q=indexedDB.open("zigzag",1);q.onupgradeneeded=()=>q.result.createObjectStore("f");q.onerror=()=>r();q.onsuccess=()=>{const s=q.result.transaction("f","readwrite").objectStore("f"),x=f(s);x.onsuccess=()=>r(x.result);x.onerror=()=>r()}}catch{r()}});
+const clean=n=>n.replace(/\.[^.]+$/,"").replace(/_/g," ").replace(/^\d{1,3}[\s.\-]+/,"").trim();
+const mkFile=f=>{const n=clean(f.name),p=n.split(/\s+-\s+/);return{t:n,a:p.length>1?[p.at(-1)]:[],f}};
+idb(s=>s.get("l")).then(l=>{if(Array.isArray(l)&&!FILES.length){FILES=l.map(mkFile);if(S.v==="setup"&&S.set.g==="blind"||S.v==="blind")render()}});
+// ---------- YouTube automatique (version hébergée hors de Claude) ----------
+const VIDS={"Allumer le feu":"s3O1Xro7oAI","L'Aventurier":"M7X6oYg6iro","Alors on danse":"VHoT4N43jK8","Envole-moi":"oltptNDHocw","We Will Rock You":"-tJYN-eG1zk","Dancing Queen":"xFrGuyw1V8s","Billie Jean":"Zi_XLOBDo_Y","The Final Countdown":"9jK-NcRmVcw","Libérée, délivrée":"wQP9XZc2Y_c","Eye of the Tiger":"btPJPFnesV4","Les Champs-Élysées":"tDWeLlvYyYU","Get Lucky":"5NV6Rdv1a3I","Happy":"ZbZSe6N_BXs","Les Démons de minuit":"kjVeown7umM","Les Lacs du Connemara":"2BFgh8o_Jno"};
+const AUTO=CHANSONS.filter(x=>VIDS[x.t]).map(x=>({...x,id:VIDS[x.t]}));
+const plId=u=>(String(u||"").match(/[?&]list=([\w-]+)/)||String(u||"").trim().match(/^((?:PL|OL|UU|FL)[\w-]{10,})$/)||[])[1]||"";
+let ytp=null,ytReady=false,ytMsg="",ytWait=null;
+const ytSay=m=>{ytMsg=m;const e=$("ytm");if(e)e.textContent=m};
+const ytLoad=()=>{if(document.getElementById("yta"))return;const s=document.createElement("script");s.id="yta";s.src="https://www.youtube.com/iframe_api";s.onerror=()=>{s.remove();ytSay("YouTube ne répond pas : vérifie le réseau.")};document.head.append(s)};
+const cleanTitle=(t,by)=>{t=t.replace(/[([][^)\]]*(official|officiel|video|vidéo|clip|audio|lyrics|paroles|remaster|HD|4K|live|visualizer)[^)\]]*[)\]]/gi,"").replace(/\s*\|.*$/,"").trim();const p=t.split(/\s+[-–—]\s+/);by=(by||"").replace(/\s*-\s*Topic$|VEVO$/i,"");return p.length>1?{t:p.slice(1).join(" - "),by:p[0],a:[p[0]===by?p[1]:p[0]].filter(x=>x!==p[0])}:{t,by,a:[]}};
+const ytNote=()=>{const d=S.d;if(!d?.pl||!ytp?.getVideoData)return;const v=ytp.getVideoData(),id=d.ids?.[(d.r-1)%d.ids.length];if(v?.title&&v.video_id===id&&!d.meta[id]){d.meta[id]=cleanTitle(v.title,v.author);save();if(d.show||d.bz!=null)render()}};
+const ytMake=()=>{if(ytp||!window.YT?.Player)return;ytp=new YT.Player("ytp",{width:"100%",height:"220",playerVars:{playsinline:1,rel:0,origin:location.origin},events:{
+ onReady(){ytReady=true;ytSay("");const d=S.d;if(d?.pl&&!d.ids){ytSay("Lecture de ta playlist…");ytp.cuePlaylist({listType:"playlist",list:d.pl})}else ytSay("Prêt.")},
+ onStateChange(e){const d=S.d;if(!d)return;if(d.pl&&!d.ids){const l=ytp.getPlaylist?.();if(l?.length){d.ids=shuf(l);d.len=Math.min(d.len,l.length);ytSay(l.length+" morceaux trouvés.");render()}return}if(e.data===1){ytSay("");ytNote();setTimeout(ytNote,800)}},
+ onAutoplayBlocked(){ytSay("Le téléphone bloque le démarrage : touche la vidéo pour la lancer.")},
+ onError(e){const d=S.d;if(!d)return;if(e.data===153)return ytSay("YouTube refuse cette adresse : ouvre le site depuis GitHub Pages, pas depuis un fichier.");if(d.pl&&!d.ids)return ytSay("Playlist introuvable. Elle doit être publique ou non répertoriée.");
+  if(d.me)return ytSay("Vidéo bloquée par son éditeur : passez tous au morceau suivant.");
+  if(d.ids.length>1){d.ids.splice((d.r-1)%d.ids.length,1);d.len=Math.min(d.len,d.ids.length);ytSay("Vidéo bloquée, je passe à une autre…");render();A.bplay()}else ytSay("Aucune vidéo lisible.")}}})};
+window.onYouTubeIframeAPIReady=ytMake;
+const ytBox=()=>{const d=S.d,on=S.v==="blind"&&d?.src==="auto"&&d.r<=d.len&&(!d.me||d.lead);$("ytbox").hidden=!on;if(on){ytLoad();ytMake()}else{try{ytp?.pauseVideo?.()}catch{}}};
+// ---------- Blind test ----------
+const norm=s=>s.toLowerCase().replace(/œ/g,"oe").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\(.*?\)/g,"").replace(/[^a-z0-9]+/g," ").replace(/\b(le|la|les|l|un|une|the|de|du|des|d)\b/g," ").replace(/\s+/g,"");
+const lev=(a,b)=>{let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=c}return p[b.length]};
+const right=(x,s)=>{const g=norm(x);return!!g&&[s.t,...s.a].some(y=>{const n=norm(y);return n&&lev(g,n)<=Math.floor(n.length/5)})};
+const pool=d=>d.src==="mel"?MEL:d.src==="auto"?AUTO:d.src==="fred"||d.src==="yt"?CHANSONS:FILES;
+const song=d=>{if(d.src==="auto"){if(!d.ids)return{t:"…",a:[]};const id=d.ids[(d.r-1)%d.ids.length];return d.pl?{t:"Titre affiché dans la vidéo",a:[],...d.meta[id],id}:AUTO.find(x=>x.id===id)}const p=pool(d);if(!p.length)return null;const o=shuf(p.map((_,i)=>i),rng("b"+d.code));return p[o[(d.r-1)%o.length]]};
+const qcm=d=>{const s=song(d),r=rng("q"+d.code+d.r);return shuf([s.t,...shuf(pool(d).filter(x=>x!==s).map(x=>x.t),r).slice(0,3)],r)};
+const label=s=>`<span class="word" style="display:block">${esc(s.t)}</span>${s.by?`<span>${esc(s.by)}</span>`:""}`;
+const bfresh=d=>{hush();d.bz=null;d.out=[];d.res=null;d.q=0;d.show=0;d.txt=""};
+V.blind=()=>{const d=S.d,s=song(d),multi=!!d.me,mx=Math.max(...d.sc),h0=top("Blind test"),master=d.src==="auto"&&multi&&d.lead,sc=master?"":multi?`<div class="score"><div>Ton score<b>${d.sc[d.me-1]}</b></div><div>Morceau<b>${Math.min(d.r,d.len)} / ${d.len}</b></div></div>`:`<div class="score">${d.sc.map((x,i)=>`<div class="${x===mx&&x?"lead":""}">${nm(d,i)}<b>${x}</b></div>`).join("")}</div>`;
+ if(!s)return h0+`<p>Les musiques ne sont plus là. Retourne à l'accueil pour les choisir à nouveau.</p>`;
+ if(d.r>d.len)return h0+sc+`<div class="card"><p class="word">${master?"C'est fini, comparez vos scores !":multi?`Tu termines avec ${pl(d.sc[d.me-1],"point")}`:d.sc.map((x,i)=>x===mx?nm(d,i):0).filter(Boolean).join(" et ")+", bravo !"}</p></div>${multi?"<p>Comparez vos écrans pour connaître le gagnant.</p>":""}<button class="go" data-a="bagain">Nouvelle partie</button>`;
+ const hum=(d.r-1)%d.n,fred=d.src==="fred"||d.src==="yt",yt=d.src==="yt",isHum=fred&&(!multi||d.me-1===hum);let h=h0+sc+(multi?`<p style="text-align:center">Code ${d.code} <button data-a="inv" data-v="${d.code}">Inviter</button></p>`:`<p style="text-align:center">Morceau ${d.r} sur ${d.len}</p>`);
+ if(d.src==="auto"&&multi&&!master)h+=`<div class="info"><p>La musique sort du téléphone qui a créé la partie. Même numéro de morceau partout !</p></div>`;
+ else if(yt){const u=encodeURIComponent(s.t+" "+(s.by||""));h+=isHum?`<div class="info"><p><b>${nm(d,hum)}</b>, c'est toi le DJ</p><p>Prends le téléphone, cache l'écran et lance un des liens. Reviens ici dès que la musique joue.</p></div><div class="two"><a class="yt" target="_blank" rel="noopener" href="https://music.youtube.com/search?q=${u}">YouTube Music</a><a class="yt" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${u}">YouTube</a></div>`:`<div class="info"><p><b>${nm(d,hum)}</b> lance la musique. Écoute bien !</p></div>`}
+ else if(fred)h+=isHum?hold(multi?"À toi de fredonner":nm(d,hum)+" fredonne",label(s))+`<p>La la la, sifflement ou percussions : tout sauf les paroles.</p>`:`<div class="info"><p><b>${nm(d,hum)}</b> fredonne. Écoute bien !</p></div>`;
+ else h+=`<div class="two"><button class="go" data-a="bplay">Écouter</button><button data-a="bstop">Stop</button></div>`;
+ if(master)return h+(d.show?`<div class="card" style="min-height:130px"><div>${label(s)}</div></div><button class="go" data-a="bnext">Morceau suivant</button>`:`<p>Pose ce téléphone écran vers la table ou contre toi : le titre s'affiche dans la vidéo.</p><button data-a="bnone">Montrer la réponse</button>`);
+ if(d.src==="auto"&&!multi&&d.res==null&&!d.show)h+=`<p>La vidéo est sous les boutons : cachez le bas de l'écran avec la main, le titre s'y affiche.</p>`;
+ const nx=`<button class="go" data-a="bnext">Morceau suivant</button>`,ans=`<div class="card" style="min-height:130px"><div>${label(s)}</div></div>`;
+ if(d.ans==="oral"){if(d.show)return h+ans+nx;
+  if(d.bz!=null)return h+`<div class="info"><h2>${nm(d,d.bz)} a buzzé</h2><p>Donne ta réponse à voix haute, puis vérifiez.</p></div>`+hold("La réponse",label(s))+`<div class="two"><button class="go" data-a="bok">Juste +1</button><button data-a="bko">Faux, on continue</button></div>`;
+  return h+`<div class="two">${d.sc.map((_,i)=>fred&&i===hum?"":`<button class="buzz" data-a="buzz" data-v="${i}" ${d.out.includes(i)?"disabled":""}>${nm(d,i)}</button>`).join("")}</div><button data-a="bnone">Personne ne trouve</button>`}
+ if(multi&&isHum)return h+(d.res==null?(yt?`<button class="go" data-a="bhno">Tout le monde a répondu</button>`:`<div class="two"><button class="go" data-a="bhum">Trouvée, +1</button><button data-a="bhno">Pas trouvée</button></div>`):nx);
+ const who=multi?"":`<p><b>${nm(d,fred?(hum+1)%d.n:hum)}</b> prend le téléphone et répond.</p>`;
+ if(d.res!=null)return h+`<div class="info"><h2>${d.res?`Bravo, +${d.res}`:"Raté"}</h2></div>`+ans+(d.res||d.q?"":`<button data-a="bforce">Compter juste quand même, +2</button>`)+nx;
+ return h+who+(d.q?`<div style="display:grid;gap:8px">${qcm(d).map((x,i)=>`<button data-a="bpick" data-v="${i}">${esc(x)}</button>`).join("")}</div>`:`<fieldset><legend>Ta réponse</legend><input id="bt" autocomplete="off" autocorrect="off" placeholder="Titre du morceau" value="${esc(d.txt||"")}"></fieldset><button class="go" data-a="bval">Valider, 2 points</button><button data-a="bqcm">Voir 4 propositions, 1 point</button>`)};
+// ---------- Petit bac ----------
+const bacR=d=>{const r=rng("bac"+d.code+d.r);return{l:LETTRES[Math.floor(r()*LETTRES.length)],c:shuf(BAC,r).slice(0,5)}};
+V.bac=()=>{const d=S.b,x=bacR(d),multi=!!d.me,mx=Math.max(...d.sc);let h=d.ph==="play"?"":top("Petit bac")+`<div class="score">${multi?`<div>Ton score<b>${d.sc[d.me-1]}</b></div><div>Manche<b>${Math.min(d.r,d.len)} / ${d.len}</b></div>`:d.sc.map((v,i)=>`<div class="${v===mx&&v?"lead":""}">${nm(d,i)}<b>${v}</b></div>`).join("")}</div>`;
+ if(d.r>d.len)return h+`<div class="card"><p class="word">${multi?pl(d.sc[d.me-1],"point"):d.sc.map((v,i)=>v===mx?nm(d,i):0).filter(Boolean).join(" et ")+", bravo !"}</p></div><button class="go" data-a="cagain">Nouvelle partie</button>`;
+ if(!multi)return h+`<p style="text-align:center">Manche ${d.r} sur ${d.len}</p><div class="card"><div><p class="word" style="font-size:110px">${x.l}</p><p style="font-size:22px"><b>${esc(x.c[0])}</b></p></div></div><p>Le premier qui crie un mot valable prend le point.</p><div class="two">${d.sc.map((_,i)=>`<button class="buzz" data-a="cpt" data-v="${i}">${nm(d,i)}</button>`).join("")}</div><button data-a="cno">Personne, on change</button>`;
+ const time=`<div class="time" id="time">${Math.ceil(d.left/1000)}</div><div class="bar"><i id="tb" style="width:${d.left/d.max*100}%"></i></div>`;
+ if(d.ph==="ready")return h+`<p style="text-align:center">Code ${d.code} <button data-a="inv" data-v="${d.code}">Inviter</button></p><div class="info"><p>Cinq catégories, une lettre, 90 secondes. Comptez jusqu'à trois et appuyez tous en même temps.</p></div><button class="go" data-a="tgo">Découvrir la lettre</button>`;
+ if(d.ph==="pause")return h+time+`<div class="info"><h2>Pause</h2></div><button class="go" data-a="tgo">Reprendre</button>`;
+ if(d.ph==="play")return time+`<p class="word" style="text-align:center;font-size:72px">${x.l}</p>`+x.c.map((c,i)=>`<label>${esc(c)}<input id="bc${i}" data-bc="${i}" autocomplete="off" value="${esc(d.w[i]||"")}"></label>`).join("")+`<button class="go" data-a="cend">J'ai fini</button>`;
+ return h+`<p>Lisez vos réponses à voix haute. 2 points si tu es seul à l'avoir, 1 si quelqu'un a la même, 0 sinon.</p>`+x.c.map((c,i)=>fs(`${esc(c)} : ${esc(d.w[i]||"rien")}`,seg("bp"+i,[[0,"0"],[1,"1"],[2,"2"]],d.p[i]))).join("")+`<button class="go" data-a="cval">Valider, ${pl(d.p.reduce((a,b)=>a+b,0),"point")}</button>`};
+// ---------- Qui suis-je ? ----------
+const quiAt=(d,i)=>{const p=shuf(PERSOS,rng("qui"+d.code));return p[((d.r-1)*d.n+i)%p.length]};
+V.qui=()=>{const d=S.q,multi=!!d.me,h0=top("Qui suis-je ?");
+ if(multi)return h0+`<p style="text-align:center">Tour ${d.r}, code ${d.code} <button data-a="inv" data-v="${d.code}">Inviter</button></p>`+range(0,d.n-1).filter(([i])=>i!==d.me-1).map(([i])=>`<div class="info"><p>${nm(d,i)} est</p><p class="big" style="font-size:28px">${esc(quiAt(d,i))}</p></div>`).join("")+`<div class="card" style="min-height:130px"><div><p>Et toi, joueur ${d.me}, tu es</p><p class="word">${d.show?esc(quiAt(d,d.me-1)):"???"}</p></div></div><p>Cache ton écran. À tour de rôle, posez une question à laquelle on répond par oui ou non. Tant que c'est oui, tu continues.</p><div class="two"><button data-a="qshow">${d.show?"Cacher":"Voir mon personnage"}</button><button class="go" data-a="qnext">Tour suivant</button></div>`;
+ const mx=Math.max(...d.sc),i=(d.r-1)%d.n;h0;const sc=`<div class="score">${d.sc.map((v,j)=>`<div class="${v===mx&&v?"lead":""}">${nm(d,j)}<b>${v}</b></div>`).join("")}</div>`;
+ if(!d.on)return h0+sc+`<div class="card"><div><p class="word">Au tour de ${nm(d,i)}</p><p>Pose le téléphone sur ton front, écran vers les autres.</p></div></div><button class="go" data-a="qon">Je suis prêt</button>`;
+ return h0+`<div class="card" style="min-height:40vh"><p class="word" style="font-size:clamp(40px,14vw,80px)">${esc(quiAt(d,d.r-1))}</p></div><p style="text-align:center">Questions posées : <b>${d.qn}</b> sur 10</p><button class="go" data-a="qq" ${d.qn>9?"disabled":""}>Une question de plus</button><div class="two"><button data-a="qok">Trouvé, +${11-d.qn}</button><button data-a="qno">Pas trouvé</button></div>`};
+let last;
+const render=(keep)=>{const home=S.v==="home";$("home").hidden=!home;$("app").hidden=home;
+ const g=home?"":S.v==="tsetup"||S.v==="tours"?"tours":["montee","show","kshow"].includes(S.v)?"briques":["blind","bac","qui"].includes(S.v)?S.v:S.v==="setup"?(S.set.mode==="join"?readCode(S.set.code)?.g||S.set.g:S.set.g):S.p.g;document.body.dataset.g=g;
+ if(home){const r=[];if(S.p)r.push(["rp",G(S.p.g).n+", manche "+S.p.r]);if(S.m&&!S.m.over)r.push(["rm","La Montée, étage "+(S.m.i+1)]);if(S.t&&S.t.ph!=="end")r.push(["rt","Trois Tours, tour "+(S.t.r+1)]);
+ if(S.e&&S.e.i<S.e.parts.length)r.push(["re","Pyramide, "+PNAME(S.e.parts[S.e.i])]);if(S.k)r.push(["rk","Pyramide, code "+S.k.code]);if(S.d&&S.d.r<=S.d.len)r.push(["rd","Blind test, morceau "+S.d.r]);if(S.b&&S.b.r<=S.b.len)r.push(["rb","Petit bac, manche "+S.b.r]);if(S.q)r.push(["rq","Qui suis-je ?"]);
+ $("resume").innerHTML=r.length?`<div class="row">${r.map(x=>`<button data-a="${x[0]}">Reprendre ${x[1]}</button>`).join("")}</div>`:""}
+ else $("app").innerHTML=`<div class="wrap">${V[S.v]()}</div>`;
+ if(last!==[S.v,S.p?.r,S.t?.ph,S.e?.i,S.e?.ph,S.d?.r,S.b?.r,S.b?.ph,S.q?.r].join())scrollTo(0,0);document.body.classList.toggle("ytv",S.v==="blind"&&S.d?.src==="auto");ytBox();ytNote();last=[S.v,S.p?.r,S.t?.ph,S.e?.i,S.e?.ph,S.d?.r,S.b?.r,S.b?.ph,S.q?.r].join();save()};
+$("games").innerHTML=GAMES.map(g=>`<button class="game g-${g.id}" data-a="open" data-v="${g.id}"><span class="big">${g.n}</span><span>${g.d}</span><small>${g.w}</small></button>`).join("");
+// ---------- Chrono ----------
+let end=0,iv,ac;
+const beep=()=>{try{navigator.vibrate?.([200,80,300]);[0,.25,.5].forEach(d=>{const o=ac.createOscillator(),v=ac.createGain();o.frequency.value=660;v.gain.value=.25;o.connect(v).connect(ac.destination);o.start(ac.currentTime+d);o.stop(ac.currentTime+d+.17)})}catch{}};
+const stop=()=>{clearInterval(iv);iv=0};
+const clk=()=>({tours:S.t,show:S.e,bac:S.b})[S.v];const pause=()=>{const t=clk();if(t?.ph==="play"){stop();t.left=Math.max(0,end-Date.now());t.ph="pause"}};
+const tick=()=>{const t=clk();if(!t)return stop();t.left=Math.max(0,end-Date.now());const e=$("time");if(e){e.textContent=Math.ceil(t.left/1000);$("tb").style.width=t.left/t.max*100+"%"}
+ if(!t.left){stop();beep();if(S.v==="tours")t.got.push([t.pool.shift(),false,true]);t.ph=S.v==="show"?"over":"check";render()}};
+let wl;const wake=async()=>{try{wl=await navigator.wakeLock?.request("screen")}catch{}};
+document.addEventListener("visibilitychange",()=>{if(document.hidden){if(clk()?.ph==="play"){pause();render()}save()}else if(S.v!=="home")wake()});
+// ---------- Actions ----------
+const fresh=()=>({t:null,b:0,n:0,a:0,w:null});
+const nextR=(p,f)=>{p.log.push([[...p.sc],p.r]);if(p.log.length>30)p.log.shift();f?.();p.r++;p.d=fresh()};
+const mstep=f=>{const m=S.m;m.h.push([m.i,m.b,m.u,[...m.words]]);f(m);if(m.i>5){m.over=1;S.best=Math.max(S.best||0,m.b)}};
+const startP=(s,lead,me)=>{S.p={g:s.g,code:codeOf(s),n:s.n,pack:s.pack,me,lead,names:lead?S.set.names.slice(0,s.n):[],r:1,sc:Array(s.g==="briques"?2:s.n).fill(0),log:[],d:fresh()};S.v="play"};
+const A={
+home(){pause();hush();S.v="home"},close(){$("dlg").close();return 1},
+rules(){pause();const g=G(document.body.dataset.g);$("dtx").innerHTML=`<h2>${g.n}</h2>${g.r}`;$("dlg").showModal();return 1},
+open(v){if(v==="tours")S.v="tsetup";else{const s=S.set;s.g=v;s.mode="one";s.n=Math.max(s.n,MIN[v]);s.me=Math.min(s.me,s.n);newCode();S.v="setup"}},
+joinhome(){S.set.mode="join";S.set.code="";S.v="setup"},
+rp(){S.v="play"},rm(){S.v="montee"},rt(){S.v="tours"},
+opt(v,k){const s=S.set,t=S.tset,d=S.p?.d,n=+v;
+ if(["vr","mode","src","ans","sel"].includes(k)){s[k]=v;if(v==="new")newCode()}else if(k==="len")s.len=n;else if(k==="eb")S.e.st.bid=n;else if(k==="et")S.e.st.t=n;else if(k.startsWith("bp"))S.b.p[k[2]]=n;else if(k==="n"){s.n=n;s.me=Math.min(s.me,n)}else if(k==="pack"||k==="me")s[k]=n;
+ else if(k==="tn")t.n=n;else if(k==="tc")t.c=n;else if(k==="ts")t.s=n;else if(k==="tp")t.pack=n;
+ else if(k==="dt")d.t=n;else if(k==="db")d.b=n;else if(k==="dn"){d.n=n;d.a=0}else if(k==="da")d.a=n;else if(k==="dw")d.w=n},
+gop(){const s=S.set;wake();if(s.mode==="join"){const c=readCode(s.code);if(!c)return;if(c.vr==="emission"&&c.g==="briques"){S.k={code:codeOf(c),i:0};S.v="kshow"}else if(MIN[c.g]===2)A.gog();else startP(c,false,Math.min(s.me,c.n))}else{if(s.mode==="one")newCode();startP(s,true,s.mode==="one"?0:s.me)}},
+again(){const p=S.p;S.set={...S.set,g:p.g,n:p.n,pack:p.pack,names:p.names,mode:p.me&&p.lead?"new":"one",vr:"duel"};newCode();S.p=null;S.v="setup"},
+prev(){const p=S.p;p.r=Math.max(1,p.r-1);p.d=fresh()},next(){S.p.r++;S.p.d=fresh()},
+undo(){const p=S.p;[p.sc,p.r]=p.log.pop();p.d=fresh()},
+dok(){const p=S.p;nextR(p,()=>p.sc[p.d.t]+=7-p.d.b)},dst(){const p=S.p;nextR(p,()=>p.sc[1-p.d.t]+=3)},dno(){nextR(S.p)},
+pok(){const p=S.p,d=p.d,g=(p.r-1)%p.n;nextR(p,()=>{p.sc[d.w]+=d.a;if(d.a===d.n)p.sc[g]+=d.n})},pno(){nextR(S.p)},pbad(){const p=S.p;p.log.push([[...p.sc],p.r]);p.sc[(p.r-1)%p.n]--},
+gomontee(){wake();S.m={words:shuf(PK[S.set.pack]).slice(0,20),i:0,b:18,u:0,h:[],over:0};S.v="montee"},
+mi(){mstep(m=>{m.b--;m.u=1})},mok(){mstep(m=>{m.i++;m.u=0;if(!m.b&&m.i<6)m.over=1})},mpass(){mstep(m=>{m.b-=2;m.u=0;m.words.push(...m.words.splice(m.i,1))})},mko(){S.m.over=1},
+mundo(){const m=S.m;[m.i,m.b,m.u,m.words]=m.h.pop()},
+got(){const s=S.tset,own=[...new Set(s.own.split("\n").map(x=>x.trim().slice(0,60)).filter(Boolean))].slice(0,s.c),all=shuf(TP[s.pack][1]).filter(x=>!own.includes(x)),un=all.filter(x=>!S.seen.includes(x));
+ const src=un.concat(all.filter(x=>S.seen.includes(x))),k=s.c-own.length,cards=shuf(own.concat(src.slice(0,k)));S.seen=S.seen.filter(x=>!cards.includes(x)).concat(cards).slice(-150);
+ S.t={teams:range(1,s.n).map(([i])=>({name:s.names[i-1]||"Équipe "+i,s:[0,0,0]})),cur:0,r:0,cards,pool:[...cards],res:src.slice(k),got:[],max:s.s*1000,left:s.s*1000,ph:"ready"};S.v="tours"},
+tgo(){const t=clk();audio();wake();if(t.ph!=="pause"){t.left=t.max;if(S.v==="tours")t.got=[]}t.ph="play";end=Date.now()+t.left;stop();iv=setInterval(tick,200)},
+tok(){const t=S.t;t.got.push([t.pool.shift(),true]);if(!t.pool.length){stop();t.ph="check"}},
+tpass(){const t=S.t;t.pool.push(t.pool.shift())},
+tswap(){const t=S.t,o=t.pool.shift(),n=t.res.shift();t.cards[t.cards.indexOf(o)]=n;t.pool.unshift(n)},
+tpause(){pause()},tchk(v){const x=S.t.got[v];x[1]=!x[1]},
+tval(){const t=S.t;t.teams[t.cur].s[t.r]+=t.got.filter(x=>x[1]).length;t.pool=shuf(t.pool.concat(t.got.filter(x=>!x[1]).map(x=>x[0])));t.got=[];t.left=t.max;t.cur=(t.cur+1)%t.teams.length;t.ph="ready";if(!t.pool.length){if(t.r===2)t.ph="end";else{t.r++;t.pool=shuf(t.cards)}}},
+tagain(){S.t=null;S.v="tsetup"}
+};
+Object.assign(A,{
+inv(v){invite(v);return 1},
+copy(v){const b=document.querySelector('[data-a="copy"]');(navigator.clipboard?.writeText(v)??Promise.reject()).then(()=>b.textContent="Lien copié",()=>b.textContent=v);return 1},
+goshow(){const s=S.set,multi=s.vr==="emission"&&s.mode==="new";if(!multi)pickShow();wake();S.e={code:s.word+"4E",vr:s.vr,parts:PARTS[s.vr],i:0,sc:[0,0],log:[],multi};initPart(S.e);S.seenE=S.seenE.concat(content(S.e.code).en).slice(-20);S.v="show"},
+eagain(){S.e=null;S.set.g="briques";S.set.mode="one";S.v="setup"},re(){S.v="show"},rk(){S.v="kshow"},rd(){S.v="blind"},rb(){S.v="bac"},rq(){S.v="qui"},
+eundo(){const e=S.e;[e.i,e.sc,e.st,e.ph,e.left]=JSON.parse(e.log.pop());if(e.ph==="play")e.ph="pause"},enx(){estep(enext)},
+eok(){estep((e,st)=>{const t=e.parts[e.i][2]%2;st.b-=st.w===4&&st.got.length<4?st.b:st.bid;st.got.push(st.w);e.sc[t]++;st.w++;st.bid=0;if(st.w===5&&st.got.length===5)e.sc[t]+=st.b})},
+eko(){estep((e,st)=>{st.b-=st.w===4&&st.got.length<4?st.b:st.bid;st.w++;st.bid=0})},
+sok(){estep(e=>{e.sc[e.parts[e.i][2]%2]++;enext(e)})},sko(){estep(enext)},
+ppok(){estep((e,st)=>{e.sc[st.h]++;st.b-=st.u+1;st.u=0;st.first=st.h;if(++st.w>4)enext(e)})},
+ppko(){estep((e,st)=>{const m=Math.min(5,st.b-(4-st.w));st.h=1-st.h;if(++st.u>=m){st.b-=st.u;st.u=0;st.h=st.first=1-st.first;if(++st.w>4)enext(e)}})},
+npok(){estep((e,st)=>{e.sc[st.t]++;st.h=st.t;npn(e,st)})},npko(){estep((e,st)=>{e.sc[1-st.t]++;st.h=1-st.t;npn(e,st)})},
+gok(){const e=S.e;e.sc[e.parts[e.i][2]]++;if(++e.st.w>5){stop();e.ph="over"}},gko(){stop();S.e.ph="over"},
+kprev(){S.k.i--},knext(){S.k.i++},
+gog(){const s=S.set;let c={...s},lead=true;if(s.mode==="join"){c=readCode(s.code);lead=false}else{if(s.g==="blind"&&(s.src==="files"||s.src==="auto"&&s.sel==="pl"))s.mode="one";if(s.mode==="one")newCode()}wake();
+ const me=s.mode==="one"?0:Math.min(s.me,c.n),d={g:c.g,code:s.mode==="join"?codeOf(c):codeOf(s),n:c.n,me,lead,names:lead?s.names.slice(0,c.n):[],sc:Array(c.n).fill(0),r:1};
+ if(c.g==="blind"){Object.assign(d,{src:c.src,ans:me?"ecrit":s.ans,len:me?10:c.src==="files"?Math.min(s.len,FILES.length):s.len});if(c.src==="auto"){const p=lead&&s.sel==="pl";d.pl=p?plId(s.pl):"";d.meta={};if(p){d.ans="oral";d.ids=null}else{d.ids=shuf(AUTO.map(x=>x.id),rng("b"+d.code));d.len=Math.min(d.len,AUTO.length)}if(ytReady&&p)try{ytp.cuePlaylist({listType:"playlist",list:d.pl})}catch{}}S.d=d;bfresh(d);S.v="blind"}
+ else if(c.g==="bac"){Object.assign(d,{len:me?5:10,ph:"ready",max:90000,left:90000,w:[],p:[0,0,0,0,0]});S.b=d;S.v="bac"}
+ else{Object.assign(d,{qn:0,on:0,show:0});S.q=d;S.v="qui"}},
+bplay(){const d=S.d,s=song(d);if(d.src==="auto"){if(!ytReady||!d.ids){ytSay("Le lecteur se prépare, réessaie dans un instant.");return 1}if(ytp.getVideoData?.()?.video_id===s.id&&[2].includes(ytp.getPlayerState?.()))ytp.playVideo();else ytp.loadVideoById({videoId:s.id,startSeconds:30});return 1}if(d.src==="mel")playMel(s);else{hush();const a=au=new Audio(URL.createObjectURL(s.f));a.onloadedmetadata=()=>{if(isFinite(a.duration)&&a.duration>60)a.currentTime=a.duration*.25;a.play().catch(()=>{})};a.load();a.play().catch(()=>{});setTimeout(()=>{if(au===a)hush()},30000)}return 1},bstop(){hush();return 1},
+buzz(v){hush();try{navigator.vibrate?.(60)}catch{}S.d.bz=+v},bok(){const d=S.d;d.sc[d.bz]++;if(d.src==="fred")d.sc[(d.r-1)%d.n]++;d.show=1},bko(){const d=S.d;d.out.push(d.bz);d.bz=null;if(d.out.length>=d.n-(d.src==="fred"||d.src==="yt"?1:0))d.show=1},bnone(){hush();S.d.show=1},
+bnext(){S.d.r++;bfresh(S.d)},bqcm(){S.d.q=1},
+bval(){const d=S.d;if(!d.txt.trim())return 1;hush();bset(right(d.txt,song(d))?2:0)},bpick(v){hush();bset(qcm(S.d)[v]===song(S.d).t?1:0)},bforce(){bset(2)},
+bhum(){S.d.res=1;S.d.sc[S.d.me-1]++},bhno(){S.d.res=0},bagain(){S.set.g="blind";S.set.mode=S.d.me?"new":"one";S.d=null;newCode();S.v="setup"},
+cpt(v){S.b.sc[v]++;S.b.r++},cno(){S.b.r++},cend(){stop();S.b.ph="check"},cval(){const d=S.b;d.sc[d.me-1]+=d.p.reduce((a,b)=>a+b,0);d.r++;d.ph="ready";d.left=d.max;d.w=[];d.p=[0,0,0,0,0]},
+cagain(){S.set.g="bac";S.set.mode=S.b.me?"new":"one";S.b=null;newCode();S.v="setup"},
+qon(){S.q.on=1},qq(){S.q.qn++},qok(){const d=S.q;d.sc[(d.r-1)%d.n]+=11-d.qn;qn(d)},qno(){qn(S.q)},qshow(){S.q.show=1-S.q.show},qnext(){S.q.r++;S.q.show=0}
+});
+const npn=(e,st)=>{st.t=null;st.bid=0;if(++st.w>3)enext(e)},qn=d=>{d.r++;d.on=0;d.qn=0};
+const bset=v=>{const d=S.d,i=d.me?d.me-1:d.src==="fred"||d.src==="yt"?d.r%d.n:(d.r-1)%d.n;d.res=v;d.sc[i]+=v};
+const pickShow=()=>{let best=99;for(const w of shuf(ANIMAUX)){const k=content(w+"4E").en.filter(x=>S.seenE.includes(x)).length;if(k<best){best=k;S.set.word=w}}};
+document.addEventListener("change",e=>{if(e.target.id!=="files")return;const l=[...e.target.files].filter(f=>/^audio|^video/.test(f.type)||/\.(mp3|m4a|wav|ogg|flac|aac)$/i.test(f.name)).slice(0,60);if(l.length){FILES=l.map(mkFile);idb(s=>s.put(l,"l"));render()}});
+const fromHash=()=>{const h=location.hash.slice(1);if(!h||h===S.hash||!readCode(h))return false;pause();hush();S.hash=h;S.set.mode="join";S.set.code=h.toUpperCase();S.v="setup";return true};
+addEventListener("hashchange",()=>{if(fromHash())render()});
+let lastTap=0;
+document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b||b.disabled)return;const a=b.dataset.a;
+ if(/^(tok|tpass|tswap|gok)$/.test(a)){if(Date.now()-lastTap<350)return;lastTap=Date.now()}
+ if(!A[a](b.dataset.v,b.dataset.k)){const f=b.dataset;render();if(!$("app").hidden){const q=document.querySelector(`#app [data-a="${f.a}"]${f.k?`[data-k="${f.k}"]`:""}${f.v!=null?`[data-v="${f.v}"]`:""}`);q?.focus({preventScroll:true})}}});
+document.addEventListener("input",e=>{const x=e.target,o=S.v==="tsetup"?S.tset:S.set;if(x.dataset.nm)o.names[x.dataset.nm]=x.value.trim();else if(x.id==="bt")S.d.txt=x.value;else if(x.dataset.bc)S.b.w[x.dataset.bc]=x.value;else if(x.id==="pl"){S.set.pl=x.value;const ok=plId(x.value);$("plm").textContent=ok?"Lien reconnu.":"Lien de playlist non reconnu.";document.querySelector('[data-a="gog"]').disabled=!ok}else if(x.id==="own")S.tset.own=x.value;else if(x.id==="code"){S.set.code=x.value;$("after").innerHTML=after(readCode(x.value))}save()});
+const show=on=>$("hold")?.classList.toggle("show",on);
+document.addEventListener("pointerdown",e=>{if(e.target.closest("#hold"))show(true)});
+for(const x of["pointerup","pointercancel","blur"])addEventListener(x,()=>show(false));
+document.addEventListener("keydown",e=>{if(e.target.id==="bt"&&e.key==="Enter")document.querySelector('[data-a="bval"]')?.click();if(e.target.id==="hold"&&(e.key===" "||e.key==="Enter")){e.preventDefault();show(true)}});
+document.addEventListener("keyup",()=>show(false));
+document.addEventListener("contextmenu",e=>{if(e.target.closest("#hold"))e.preventDefault()});
+const boot=d=>{let o=d?.S;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch{}
+ if(o)S={...S,...o};S.set={src:"mel",ans:"oral",len:10,...S.set};for(const x of[S.t,S.e,S.b])if(x?.ph==="play")x.ph="pause";fromHash();try{render()}catch{S.v="home";S.p=S.m=S.t=S.e=S.k=S.d=S.b=S.q=null;render()}};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S}));hot?.ready?hot.ready(boot):boot(hot?.data);
+}</script><script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script></body></html>
