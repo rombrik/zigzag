@@ -27,13 +27,13 @@ const gagneA=(an,t)=>{const m=[0,1].map(e=>Math.max(-1,...an.flatMap((l,s)=>(s&1
 const belote=(h,t)=>t<4&&h.includes(t*8+5)&&h.includes(t*8+6);
 
 const C={
- // o : {but, ann (annonces), anc (elles aident le contrat), pas (10 ou 1), sa}
- neuf(o){const T={but:2000,ann:1,anc:1,pas:10,sa:1,...o,sc:[0,0],don:Math.floor(R()*4),d:0,hist:[]};C.donne(T);return T},
+ // o : {but, ann (annonces), anc (elles aident le contrat), pas (5, 10 ou 1 : écart entre deux enchères après 82), sa}
+ neuf(o){const T={but:2000,ann:1,anc:1,pas:5,sa:1,...o,sc:[0,0],don:Math.floor(R()*4),d:0,hist:[]};C.donne(T);return T},
  donne(T){const j=mix([...Array(32).keys()]);T.h=[0,1,2,3].map(i=>j.slice(i*6,i*6+6));T.tal=j.slice(24);T.d++;T.ph="bid";T.bids=[];T.ct=null;T.pa=0;T.tour=(T.don+1)%4;T.pli=[];T.der=null;T.np=0;T.pts=[0,0];T.lev=[0,0];T.an=[[],[],[],[]];T.ga=-1;T.bel=-1;T.vus=[];T.sec=[[],[],[],[]];T.res=null},
- min:T=>!T.ct?82:T.ct.cap?999:T.pas===1?T.ct.n+1:T.ct.n===82?90:T.ct.n+10,
+ min:T=>!T.ct?82:T.ct.cap?999:Math.floor(T.ct.n/T.pas)*T.pas+T.pas,
  // actions : {b:n,t} enchère, {b:"cap",t} capot, {b:"p"} passe, {b:"x"} coinche ou surcoinche, {c} carte, {go:1} suite
  ok(T,s,a){if(T.ph==="bid"){if(s!==T.tour)return false;const k=T.ct;if(a.b==="p")return true;if(a.b==="x")return!!k&&((k.x===1&&(k.s&1)!==(s&1))||(k.x===2&&(k.s&1)===(s&1)));
-   if(!(a.t>=0&&a.t<=(T.sa?4:3)))return false;if(a.b==="cap")return!k||!k.cap;return Number.isInteger(a.b)&&a.b>=C.min(T)&&a.b<=500&&(T.pas===1||a.b===82||a.b%10===0)}
+   if(!(a.t>=0&&a.t<=(T.sa?4:3)))return false;if(a.b==="cap")return!k||!k.cap;return Number.isInteger(a.b)&&a.b>=C.min(T)&&a.b<=500&&(a.b===82||a.b%T.pas===0)}
   if(T.ph==="play")return s===T.tour&&permis(T.h[s],T.pli,T.ct.t,s).includes(a.c);return!!a.go&&(T.ph==="pli"||T.ph==="fin")},
  act(T,s,a){if(!C.ok(T,s,a))return false;
   if(T.ph==="bid"){T.bids.push({s,b:a.b,t:a.t});if(a.b==="p")T.pa++;else if(a.b==="x"){T.ct.x*=2;T.pa=0}else{T.ct={n:a.b==="cap"?250:a.b,cap:a.b==="cap",t:a.t,s,x:1};T.pa=0}
@@ -48,7 +48,7 @@ const C={
   for(let s=0;s<4;s++){if(belote(T.h[s],t))T.bel=s;if(T.ann)T.an[s]=annonces(T.h[s],t)}T.ga=gagneA(T.an,t)},
  bonus(T){const a=[0,0],b=[0,0];if(T.ga>=0)T.an.forEach((l,s)=>{if((s&1)===T.ga)l.forEach(x=>a[T.ga]+=x.v)});if(T.bel>=0)b[T.bel&1]=20;return{a,b}},
  compte(T){const k=T.ct,e=k.s&1,o=1-e,m=k.t===4?2:1,{a,b}=C.bonus(T),p=[...T.pts];for(const i of[0,1])if(T.lev[i]===8){p[i]=250;p[1-i]=0}
-  const fait=k.cap?T.lev[e]===8:T.pts[e]+b[e]+(T.anc?a[e]:0)>=k.n,mk=(k.cap?250:k.n===82&&T.pas===10?80:k.n)*m,g=[0,0];
+  const fait=k.cap?T.lev[e]===8:T.pts[e]+b[e]+(T.anc?a[e]:0)>=k.n,mk=(k.cap?250:k.n===82&&T.pas>1?80:k.n)*m,g=[0,0];
   if(k.x===1){if(fait){g[e]=mk+p[e]+a[e]+b[e];g[o]=p[o]+a[o]+b[o]}else g[o]=(k.cap?250:160+mk)+a[o]+b[o]}
   else{const w=fait?e:o;g[w]=160+mk*k.x+a[w]+b[w]}
   T.sc[0]+=g[0];T.sc[1]+=g[1];const f=T.but-5,win=T.sc[0]===T.sc[1]||Math.max(...T.sc)<f?-1:+(T.sc[1]>T.sc[0]);
@@ -90,8 +90,8 @@ C.botEnch=(T,s)=>{const k=T.ct,mn=C.min(T),mate=k&&(k.s&1)===(s&1),q=.34;if(k?.c
  let top=null;for(let t=0;t<(T.sa?5:4);t++){const at=T.h[s].filter(c=>c>>3===t);if(t<4&&at.length<2&&!(mate&&k.t===t))continue;if(t<4&&!(mate&&k.t===t)&&!at.some(c=>[4,2].includes(c&7)))continue;if(t===4&&T.h[s].filter(c=>(c&7)===7).length<3)continue;
   const o=mate&&k.t===t?C.estime(T,s,t,30,k.s):C.estime(T,s,t),e=o[Math.floor(o.length*q)];if(!top||e>top.e)top={t,e}}
  if(!top||top.e<mn)return{b:"p"};if(mate&&(k.t!==top.t?top.e<k.n+25:top.e<k.n+12))return{b:"p"};
- let b=T.pas===10?(top.e<90?82:Math.floor(top.e/10)*10):Math.floor(top.e);
- b=Math.min(b,Math.max(mn,k?mn+10:R()<.5?90:100),160);if(b<mn)return{b:"p"};if(T.pas===10&&b!==82)b=Math.floor(b/10)*10;return b<mn?{b:"p"}:{b,t:top.t}};
+ const rond=x=>x<82+T.pas&&Math.floor(x/T.pas)*T.pas<=82?82:Math.floor(x/T.pas)*T.pas;let b=rond(top.e);
+ b=Math.min(b,Math.max(mn,k?mn+10:R()<.5?90:100),160);if(b<mn)return{b:"p"};b=rond(b);return b<mn?{b:"p"}:{b,t:top.t}};
 C.bot=(T,s)=>T.ph==="bid"?C.botEnch(T,s):C.botCarte(T,s);
 Object.assign(C,{permis,annonces,best,val,fo,gagneA,belote,RANG,COUL,NCOUL});
 
