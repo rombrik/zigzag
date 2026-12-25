@@ -38,7 +38,9 @@ const C={
  act(T,s,a){if(!C.ok(T,s,a))return false;
   if(T.ph==="bid"){T.bids.push({s,b:a.b,t:a.t});if(a.b==="p")T.pa++;else if(a.b==="x"){T.ct.x*=2;T.pa=0}else{T.ct={n:a.b==="cap"?250:a.b,cap:a.b==="cap",t:a.t,s,x:1};T.pa=0}
    T.tour=(s+1)%4;if(!T.ct&&T.pa===4){T.don=(T.don+1)%4;const b=T.bids;C.donne(T);T.redo=1}else{T.redo=0;if(T.ct&&(T.pa===3||T.ct.x===4||a.b==="cap"))C.lance(T)}return true}
-  if(T.ph==="play"){T.h[s]=T.h[s].filter(c=>c!==a.c);const l=T.pli.length?T.pli[0].c>>3:-1;if(l>=0&&a.c>>3!==l&&!T.sec[s].includes(l))T.sec[s].push(l);
+  if(T.ph==="play"){T.h[s]=T.h[s].filter(c=>c!==a.c);const l=T.pli.length?T.pli[0].c>>3:-1,at=T.ct.t;if(l>=0&&a.c>>3!==l&&!T.sec[s].includes(l))T.sec[s].push(l);
+   // il aurait dû couper : il n'a plus d'atout
+   if(l>=0&&at<4&&l!==at&&a.c>>3!==l&&a.c>>3!==at&&!T.sec[s].includes(at)){const b=best(T.pli,at);if((b.s&1)!==(s&1)&&b.c>>3!==at)T.sec[s].push(at)}
    if(T.bel===s&&a.c>>3===T.ct.t&&[5,6].includes(a.c&7))T.belv=(T.belv||0)+1;T.pli.push({s,c:a.c});T.vus.push(a.c);
    if(T.pli.length<4)T.tour=(s+1)%4;else{const b=best(T.pli,T.ct.t);T.gp=b.s;T.pts[b.s&1]+=T.pli.reduce((n,x)=>n+val(x.c,T.ct.t),0);T.lev[b.s&1]++;T.np++;if(T.np===8)T.pts[b.s&1]+=10;T.ph="pli"}return true}
   if(T.ph==="pli"){T.der=T.pli;T.pli=[];T.tour=T.gp;if(T.np===8)C.compte(T);else T.ph="play";return true}
@@ -55,17 +57,24 @@ const C={
   T.res={fait,g,p:[...T.pts],a,b,e,win};T.hist.push(g);T.ph="fin"},
  tour:T=>T.ph==="bid"||T.ph==="play"?T.tour:-1
 };
-// --- Joueur automatique de coinche : il imagine des mains possibles et joue la suite des centaines de fois ---
-const jeu=(h,tr,t,s,k)=>{ // choix rapide et sensé, sert dans les simulations
- const L=permis(h,tr,t,s);if(L.length===1)return L[0];const lo=a=>a.reduce((x,c)=>(val(c,t)*10+fo(c,t,c>>3)<val(x,t)*10+fo(x,t,x>>3)?c:x)),hi=a=>a.reduce((x,c)=>(val(c,t)>val(x,t)?c:x));
- if(!tr.length){const at=L.filter(c=>c>>3===t);if((s&1)===(k&1)&&at.length&&at.some(c=>(c&7)===4))return at.find(c=>(c&7)===4);const as=L.filter(c=>c>>3!==t&&(c&7)===7);if(as.length)return as[0];if((s&1)===(k&1)&&at.length>2)return lo(at);const no=L.filter(c=>c>>3!==t);return lo(no.length?no:L)}
- const l=tr[0].c>>3,b=best(tr,t),m=fo(b.c,t,l),mate=(b.s&1)===(s&1),last=tr.length===3;
- if(mate&&(last||m>=100||m===7)){const no=L.filter(c=>c>>3!==t);return hi(no.length?no:[lo(L)])}
- const w=L.filter(c=>fo(c,t,l)>m);if(w.length){if(last)return hi(w.filter(c=>c>>3!==t).length?w.filter(c=>c>>3!==t):[lo(w)]);const s1=w.filter(c=>c>>3===t||(c&7)===7);if(s1.length)return lo(s1)}
- return lo(L)};
+// --- Joueur automatique de coinche : les habitudes de la table d'abord, puis il imagine des mains possibles pour choisir entre les cartes qui restent ---
+const FT=[0,1].map(a=>[...Array(8).keys()].map(r=>{const F=a?FA:FN;let m=0;for(let q=0;q<8;q++)if(F[q]>F[r])m|=1<<q;return m})); // rangs plus forts que r, hors atout puis à l'atout
+const jeu=(H,tr,t,s,k,rem)=>{ // choix rapide et sensé, sert dans les simulations ; rem : cartes encore en main, une ligne de 8 bits par couleur
+ const h=H[s],L=permis(h,tr,t,s);if(L.length===1)return L[0];const lo=a=>a.reduce((x,c)=>(val(c,t)*10+fo(c,t,c>>3)<val(x,t)*10+fo(x,t,x>>3)?c:x)),hi=a=>a.reduce((x,c)=>(val(c,t)>val(x,t)?c:x));
+ const mienne=c=>h.reduce((m,x)=>x>>3===c>>3?m|1<<(x&7):m,0),roi=c=>!(rem[c>>3]&FT[+(c>>3===t)][c&7]&~mienne(c)),att=(s&1)===(k&1),a1=(s+1)%4,a3=(s+3)%4,ato=i=>t<4&&H[i].some(c=>c>>3===t);
+ if(!tr.length){const at=L.filter(c=>c>>3===t),no=L.filter(c=>c>>3!==t),adv=ato(a1)||ato(a3);
+  if(att&&at.length&&adv){const m=at.find(roi);if(m!=null&&(at.length>1||no.some(roi)))return m;if(s===k&&at.length>2)return lo(at);if(s!==k&&ato(k)&&at.some(c=>[0,1,5].includes(c&7))&&!at.some(c=>(c&7)===2))return lo(at)}
+  const as=no.filter(c=>roi(c)&&!(adv&&[a1,a3].some(i=>ato(i)&&!H[i].some(x=>x>>3===c>>3))));if(as.length)return hi(as);
+  const p=no.filter(c=>(c&7)!==3);return lo(p.length?p:no.length?no:L)}
+ const l=tr[0].c>>3,b=best(tr,t),m=fo(b.c,t,l),mate=(b.s&1)===(s&1),last=tr.length===3,no=L.filter(c=>c>>3!==t);
+ if(mate&&(last||!H[a1].some(c=>fo(c,t,l)>m&&(c>>3===l||!H[a1].some(x=>x>>3===l))))){if(l===t&&!no.length)return hi(L);const p=no.filter(c=>!roi(c)||h.some(x=>x>>3===c>>3&&x!==c&&(x&7)===3));return p.length?hi(p):lo(no.length?no:L)}
+ if(mate)return lo(no.length?no:L);
+ const w=L.filter(c=>fo(c,t,l)>m);if(w.length){const wn=w.filter(c=>c>>3!==t);if(last)return wn.length?wn.find(c=>(c&7)===3)??hi(wn):lo(w);if(wn.length){const r=wn.find(roi);if(r!=null)return r}else return lo(w)}
+ const p=(no.length?no:L).filter(c=>!w.includes(c)||(c&7)!==3);return lo(p.length?p:L)};
+const reste=h=>{const r=[0,0,0,0];for(const x of h)for(const c of x)r[c>>3]|=1<<(c&7);return r};
 const finis=(h,tr,t,s,k,pts,lev)=>{ // joue une donne jusqu'au bout ; modifie h, pts et lev
- for(;;){if(tr.length===4){const b=best(tr,t);let n=0;for(const x of tr)n+=val(x.c,t);pts[b.s&1]+=n;lev[b.s&1]++;s=b.s;tr=[];if(!h[0].length&&!h[1].length&&!h[2].length&&!h[3].length){pts[s&1]+=10;return}}
-  const c=jeu(h[s],tr,t,s,k);h[s].splice(h[s].indexOf(c),1);tr.push({s,c});s=(s+1)%4}};
+ const rem=reste(h);for(;;){if(tr.length===4){const b=best(tr,t);let n=0;for(const x of tr)n+=val(x.c,t);pts[b.s&1]+=n;lev[b.s&1]++;s=b.s;tr=[];if(!h[0].length&&!h[1].length&&!h[2].length&&!h[3].length){pts[s&1]+=10;return}}
+  const c=jeu(h,tr,t,s,k,rem);h[s].splice(h[s].indexOf(c),1);rem[c>>3]&=~(1<<(c&7));tr.push({s,c});s=(s+1)%4}};
 // Répartit au hasard les cartes inconnues en respectant les couleurs qu'un joueur n'a plus
 const devine=(T,s)=>{const vu=new Set([...T.vus,...T.h[s]]),rest=mix([...Array(32).keys()].filter(c=>!vu.has(c))),need=T.h.map((h,i)=>i===s?0:h.length);
  for(let k=0;k<12;k++){const h=[[],[],[],[]],r=k?mix(rest):rest;let ok=true;
@@ -74,9 +83,54 @@ const devine=(T,s)=>{const vu=new Set([...T.vus,...T.h[s]]),rest=mix([...Array(3
   for(const c of ord){const p=[0,1,2,3].filter(i=>i!==s&&h[i].length<need[i]&&!T.sec[i].includes(c>>3));if(!p.length){ok=false;break}let q=p.flatMap(i=>Array(need[i]-h[i].length).fill(i));h[q[Math.floor(R()*q.length)]].push(c)}
   if(ok){h[s]=[...T.h[s]];return h}}
  const h=[[],[],[],[]];let j=0;for(let i=0;i<4;i++)if(i!==s)for(let n=0;n<need[i];n++)h[i].push(rest[j++]);h[s]=[...T.h[s]];return h};
-C.botCarte=(T,s,ms=180)=>{const L=permis(T.h[s],T.pli,T.ct.t,s);if(L.length===1)return{c:L[0]};const k=T.ct,e=s&1,{a,b}=C.bonus(T),sc=L.map(()=>0),t0=now();let n=0;
- while(n<20||n<400&&now()-t0<ms){const d=devine(T,s);L.forEach((c,i)=>{const h=d.map(x=>[...x]),tr=[...T.pli,{s,c}],p=[...T.pts],l=[...T.lev];h[s].splice(h[s].indexOf(c),1);finis(h,tr,k.t,(s+1)%4,k.s,p,l);const q=k.s&1,ok=k.cap?l[q]===8:p[q]+b[q]+(T.anc?a[q]:0)>=k.n;sc[i]+=p[e]+(ok===(q===e)?120*k.x:0)+(l[e]===8?90:0)});n++}
- return{c:L[sc.indexOf(Math.max(...sc))]}};
+// Plis déjà joués, avec leurs joueurs
+const passe=T=>{const o=[];let s=(T.don+1)%4;for(let i=0;i<T.vus.length;i+=4){const p=T.vus.slice(i,i+4).map((c,j)=>({s:(s+j)%4,c}));o.push(p);if(p.length===4)s=best(p,T.ct.t).s}return o};
+// Couleurs où le joueur p a fait un appel direct : il s'est défaussé d'une petite carte, son as est derrière
+const appels=(T,p)=>{const o=[];for(const pl of passe(T)){const i=pl.findIndex(x=>x.s===p),c=pl[i]?.c;if(!i||c==null)continue;const q=c>>3;if(q===pl[0].c>>3||q===T.ct.t)continue;if((c&7)<3&&best(pl.slice(0,i),T.ct.t).s===(p+2)%4&&!o.includes(q)&&!T.vus.includes(q*8+7))o.push(q)}return o};
+// Les habitudes : l les cartes qu'un bon joueur envisage, c celle qu'il pose d'ordinaire, m pourquoi
+C.usage=(T,s)=>{const t=T.ct.t,k=T.ct.s,h=T.h[s],tr=T.pli,L=permis(h,tr,t,s),J={l:L,c:null,m:""};if(L.length===1)return{l:L,c:L[0],m:""};
+ const vu=new Set([...T.vus,...h]),dehors=q=>[0,1,2,3,4,5,6,7].filter(r=>!vu.has(q*8+r)),F=c=>c>>3===t?FA[c&7]:FN[c&7],roi=c=>!dehors(c>>3).some(r=>F((c>>3)*8+r)>F(c)),V=c=>val(c,t);
+ const att=(s&1)===(k&1),pa=(s+2)%4,adv=[(s+1)%4,(s+3)%4],vide=(i,q)=>T.sec[i].includes(q),nat=t<4?dehors(t).length:0,ato=i=>nat>0&&!vide(i,t),advA=adv.some(ato);
+ const at=L.filter(c=>c>>3===t).sort((a,b)=>F(b)-F(a)),no=L.filter(c=>c>>3!==t),lg=q=>h.filter(c=>c>>3===q).length,bas=a=>[...a].sort((x,y)=>V(x)-V(y)||F(x)-F(y)),haut=a=>[...a].sort((x,y)=>V(y)-V(x));
+ const nu=c=>(c&7)===3&&!roi(c)&&dehors(c>>3).includes(7); // un 10 dont l'as court encore
+ const va=(l,c,m)=>({l:l.length?l:L,c:c??null,m});
+ if(!tr.length){
+  if(t<4&&att&&at.length&&advA){const x=at[0],tours=passe(T).filter(p=>p[0].c>>3===t).length;
+   if(roi(x)&&at.length>1&&no.length)return va([x],x,"pour faire tomber les atouts");
+   if(roi(x)&&no.some(roi))return va(L.filter(c=>!nu(c)),x,"pour faire tomber les atouts");
+   if(!roi(x)){const plus=dehors(t).filter(r=>FA[r]>F(x)).length,y=at[at.length-1];
+    if(s===k&&at.length>2&&nat>plus)return va([y],y,"pour faire tomber les atouts");
+    if(s!==k&&ato(k)&&tours<2&&[0,1,5].includes(y&7)&&nat>1)return va([y],y,"pour aider ton camp à faire tomber les atouts")}}
+  // un as passe tant que personne ne le coupe ; un 10 aussi, une fois l'as tombé
+  const coupe=q=>adv.some(i=>ato(i)&&vide(i,q)),ms=no.filter(c=>roi(c)&&!coupe(c>>3)&&(!advA||(c&7)===7||(c&7)===3));
+  if(!att&&t<4&&!vide(pa,t)&&nat){const c=bas(no.filter(c=>vide(pa,c>>3)&&!coupe(c>>3)&&!(roi(c)&&(c&7)===7)));if(c.length)return va(no.filter(c=>!nu(c)),c[0],"pour faire couper ton partenaire")}
+  if(ms.length){const q=t===4||!advA?[...ms].sort((a,b)=>lg(b>>3)-lg(a>>3)||F(b)-F(a)):[...ms].sort((a,b)=>dehors(b>>3).length-dehors(a>>3).length||V(b)-V(a));return va(q.concat(no.filter(c=>!q.includes(c)&&!nu(c)&&V(c)<10)),q[0],att?"car elle est maîtresse":"avant qu'elle soit coupée")}
+  const ap=appels(T,pa).map(q=>bas(no.filter(c=>c>>3===q))[0]).filter(c=>c!=null&&!coupe(c>>3));if(ap.length)return va(no.filter(c=>!nu(c)),ap[0],"car ton partenaire a fait un appel dans cette couleur");
+  if(!att&&t<4&&h.some(c=>c>>3===t&&!roi(c))){const c=no.filter(c=>lg(c>>3)===1&&V(c)<10);if(c.length)return va(no.filter(c=>!nu(c)&&V(c)<11),bas(c)[0],"pour couper cette couleur ensuite")}
+  const p=no.filter(c=>!nu(c)&&V(c)<10);return va(p.length?p:no.length?no:L,null,"")}
+ const l=tr[0].c>>3,b=best(tr,t),m=fo(b.c,t,l),mate=(b.s&1)===(s&1),last=tr.length===3,n=(s+1)%4,cb=b.c>>3===t;
+ const sur=mate&&(last||(cb?!ato(n)||roi(b.c):roi(b.c)&&!(vide(n,l)&&ato(n))||vide(n,l)&&!ato(n)));
+ if(sur){const M="car le pli est à ton partenaire";
+  if(l===t&&at.length){const c=haut(at.filter(c=>(c&7)!==2))[0];return at.some(c=>(c&7)===2)?va(at,null,""):va(at,c,M)}
+  if(no.length&&no[0]>>3===l){const c=haut(no.filter(c=>!(roi(c)&&!advA&&att))),d=c.find(c=>(c&7)===3&&!h.includes(l*8+7))??c[0];return d==null?va(no,null,""):va(no,d,V(d)?M:"")}
+  if(no.length){const dix=no.filter(nu);if(dix.length){const q=dix.sort((a,b)=>lg(a>>3)-lg(b>>3));return va(no,q[0],M)}
+   const lo=no.filter(c=>(c&7)===7&&h.includes((c>>3)*8+3));if(lo.length)return va(lo,lo[0],M+", et ton 10 devient maître");
+   const ap=bas(no.filter(c=>(c&7)<3&&h.includes((c>>3)*8+7)));if(ap.length&&T.np<6)return va(no,ap[0],"pour appeler : elle dit que tu as l'as");
+   const f=haut(no.filter(c=>!roi(c)));if(f.length)return va(no,f[0],V(f[0])?M:"")}
+  return va(no.length?no:L,null,"")}
+ if(mate){const as=l!==t&&!cb&&no.find(c=>c>>3===l&&roi(c)&&fo(c,t,l)>m),p=no.length?no:L;return va(L.filter(c=>!nu(c)),as&&!(ato(n)&&vide(n,l))?as:bas(p)[0],as?"pour assurer le pli":"")}
+ const w=L.filter(c=>fo(c,t,l)>m),wn=w.filter(c=>c>>3!==t);
+ if(l!==t&&wn.length){if(last){const d=wn.find(c=>(c&7)===3);return d!=null?va(L,d,"car le 10 suffit à prendre le pli"):va(wn,null,"pour prendre le pli")}
+  const r=wn.find(roi),danger=ato(n)&&vide(n,l)&&(n&1)!==(s&1);if(r!=null&&!danger)return va(L.filter(c=>!nu(c)),r,"pour prendre le pli");const p=L.filter(c=>V(c)<10);return va(p.length?p:L,bas(L)[0],"")}
+ if(l!==t&&w.length){const c=bas(w)[0];return va(last&&!no.length?[c]:w,c,"pour couper et prendre le pli")}
+ if(w.length)return va(w,null,"");
+ const z=no.length?no:L,mn=Math.min(...z.map(V)),q=L.filter(c=>V(c)<=Math.max(mn,4)),g=q.filter(c=>!(lg(c>>3)===2&&h.includes((c>>3)*8+3)&&(c&7)!==3));
+ return va(q,bas(g.length?g:q)[0],"")};
+C.botCarte=(T,s,ms=180,max=400)=>{const U=C.usage(T,s),L=U.l;if(L.length===1)return{c:L[0],m:U.m};const k=T.ct,e=s&1,{a,b}=C.bonus(T),sc=L.map(()=>[]),t0=now();let n=0;
+ while(n<20||n<max&&now()-t0<ms){const d=devine(T,s);L.forEach((c,i)=>{const h=d.map(x=>[...x]),tr=[...T.pli,{s,c}],p=[...T.pts],l=[...T.lev];h[s].splice(h[s].indexOf(c),1);finis(h,tr,k.t,(s+1)%4,k.s,p,l);const q=k.s&1,ok=k.cap?l[q]===8:p[q]+b[q]+(T.anc?a[q]:0)>=k.n;sc[i].push(p[e]+(ok===(q===e)?120*k.x:0)+(l[e]===8?90:0))});n++}
+ // on ne quitte l'habitude que pour un gain net, plus grand que le hasard des tirages
+ const moy=x=>x.reduce((a,b)=>a+b,0)/n,tot=sc.map(moy),i=tot.indexOf(Math.max(...tot)),u=L.indexOf(U.c);let j=i;
+ if(u>=0&&i!==u){const g=tot[i]-tot[u],v=moy(sc[i].map((x,z)=>(x-sc[u][z]-g)**2));if(g<Math.max(5,1.6*Math.sqrt(v/n)))j=u}return{c:L[j],m:j===u?U.m:""}};
 // Estime ce que l'équipe ferait avec l'atout t, à partir des 6 premières cartes
 C.estime=(T,s,t,n=26,qui=s)=>{const my=T.h[s],rest=[...Array(32).keys()].filter(c=>!my.includes(c)),o=[],pa=(s+2)%4,force=qui!==s&&t<4;
  for(let i=0;i<n;i++){let r=mix(rest);if(force){const w=[t*8+4,t*8+2,t*8+7].filter(c=>r.includes(c)).slice(0,R()<.75?2:1);r=[...w,...r.filter(c=>!w.includes(c))]}
@@ -84,7 +138,7 @@ C.estime=(T,s,t,n=26,qui=s)=>{const my=T.h[s],rest=[...Array(32).keys()].filter(
   let bo=0;const tk=qui&1;for(const x of[0,1,2,3])if(belote(h[x],t)&&(x&1)===tk)bo+=20;if(T.ann&&T.anc){const an=h.map(x=>annonces(x,t)),g=gagneA(an,t);if(g===tk)an.forEach((l,x)=>{if((x&1)===g)l.forEach(y=>bo+=y.v)})}
   const p=[0,0],l=[0,0];finis(h,[],t,(T.don+1)%4,qui,p,l);o.push(p[tk]+bo)}
  return o.sort((a,b)=>a-b)};
-C.botEnch=(T,s)=>{const k=T.ct,mn=C.min(T),mate=k&&(k.s&1)===(s&1),q=.34;if(k?.cap)return{b:"p"};
+C.botEnch=(T,s)=>{const k=T.ct,mn=C.min(T),mate=k&&(k.s&1)===(s&1),q=.3;if(k?.cap)return{b:"p"};
  if(k&&!mate&&k.x===1&&k.n>=90){const o=C.estime(T,s,k.t,30,k.s),bad=o.filter(x=>x>=k.n).length/o.length;if(bad<.16)return{b:"x"}}
  if(k&&k.x>1)return{b:"p"};
  let top=null;for(let t=0;t<(T.sa?5:4);t++){const at=T.h[s].filter(c=>c>>3===t);if(t<4&&at.length<2&&!(mate&&k.t===t))continue;if(t<4&&!(mate&&k.t===t)&&!at.some(c=>[4,2].includes(c&7)))continue;if(t===4&&T.h[s].filter(c=>(c&7)===7).length<3)continue;

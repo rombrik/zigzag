@@ -14,11 +14,16 @@ Site statique : aucun serveur, aucune compilation.
 - Les thèmes du blind test sont dans `themes.js`, une ligne par morceau : `identifiant YouTube|titre|artiste|autre réponse;autre réponse`.
 - Les grilles du bingo, les missions secrètes et les écrans des jeux de cartes et de lettres sont dans `plus.js`. Les règles et l'ordinateur sont dans `cartes.js` (Coinche, Ça pique !) et `lettres.js` (Compte Triple, Compte Double).
 - Les questions, les mots à deviner, les thèmes de finale et les règles de Chelem sont dans `chelem.js`, une ligne par élément.
-- Le tutoriel de coinche est dans `tuto.js` : une ligne par étape. Il s'ouvre directement avec `#tuto-coinche` au bout de l'adresse.
-- Après une modification, augmenter le numéro `zigzag-6` au début de `sw.js`.
+- Les habitudes de jeu de l'ordinateur à la coinche (faire tomber les atouts, passer ses as, charger, appels) sont dans la fonction `usage` de `cartes.js`.
+- Le blind test à la voix est dans `voix.js` : reconnaissance des réponses, règles de la table et micro. Ses écrans sont dans `plus.js`.
+- Le tutoriel de coinche est dans `tuto.js` : huit leçons, une ligne par étape. Il s'ouvre directement avec `#tuto-coinche` au bout de l'adresse.
+- Après une modification, augmenter le numéro `zigzag-7` au début de `sw.js`.
 
 ## Tables à plusieurs téléphones
 Le téléphone qui crée la table mène la partie. Les messages passent par des relais MQTT publics et gratuits, chiffrés avec le code de la table. Sans garantie de disponibilité : la liste est dans `BR`, au milieu de `plus.js`.
+
+## Micro
+Le blind test à la voix utilise la reconnaissance vocale du navigateur : Chrome et Samsung Internet sur Android, Safari sur iPhone. Le son est transcrit par le fabricant du navigateur (Google ou Apple). Zigzag ne reçoit que le texte et ne garde rien. Sans micro, on répond au clavier ou avec sa dictée.
 
 ## Sources
 `mots.js` : dictionnaire tiré de an-array-of-french-words (MIT), Dicollecte (MPL 2.0) et wordfreq (CC BY-SA 4.0). Ce n'est pas un dictionnaire officiel de tournoi.
