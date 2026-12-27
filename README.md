@@ -10,6 +10,7 @@ Site statique : aucun serveur, aucune compilation.
 
 ## Modifier
 - Les mots, énigmes et chansons sont au début du script de `index.html`.
+- Les cartes pouvoirs de Pile Poil sont dans `POUV`, et leurs effets sur les points dans `gains` (`index.html`).
 - Les vidéos du blind test automatique sont dans `VIDS` : le titre exact de la chanson, puis l'identifiant YouTube (après `v=` dans l'adresse).
 - Les thèmes du blind test sont dans `themes.js`, une ligne par morceau : `identifiant YouTube|titre|artiste|autre réponse;autre réponse`.
 - Les grilles du bingo, les missions secrètes et les écrans des jeux de cartes et de lettres sont dans `plus.js`. Les règles et l'ordinateur sont dans `cartes.js` (Coinche, Ça pique !) et `lettres.js` (Compte Triple, Compte Double).
@@ -17,7 +18,7 @@ Site statique : aucun serveur, aucune compilation.
 - Les habitudes de jeu de l'ordinateur à la coinche (faire tomber les atouts, passer ses as, charger, appels) sont dans la fonction `usage` de `cartes.js`.
 - Le blind test à la voix est dans `voix.js` : reconnaissance des réponses, règles de la table et micro. Ses écrans sont dans `plus.js`.
 - Le tutoriel de coinche est dans `tuto.js` : huit leçons, une ligne par étape. Il s'ouvre directement avec `#tuto-coinche` au bout de l'adresse.
-- Après une modification, augmenter le numéro `zigzag-7` au début de `sw.js`.
+- Après une modification, augmenter le numéro `zigzag-8` au début de `sw.js`.
 
 ## Tables à plusieurs téléphones
 Le téléphone qui crée la table mène la partie. Les messages passent par des relais MQTT publics et gratuits, chiffrés avec le code de la table. Sans garantie de disponibilité : la liste est dans `BR`, au milieu de `plus.js`.
