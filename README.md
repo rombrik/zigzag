@@ -18,10 +18,16 @@ Site statique : aucun serveur, aucune compilation.
 - Les habitudes de jeu de l'ordinateur à la coinche (faire tomber les atouts, passer ses as, charger, appels) sont dans la fonction `usage` de `cartes.js`.
 - Le blind test à la voix est dans `voix.js` : reconnaissance des réponses, règles de la table et micro. Ses écrans sont dans `plus.js`.
 - Le tutoriel de coinche est dans `tuto.js` : huit leçons, une ligne par étape. Il s'ouvre directement avec `#tuto-coinche` au bout de l'adresse.
-- Après une modification, augmenter le numéro `zigzag-8` au début de `sw.js`.
+- Après une modification, augmenter le numéro `zigzag-9` au début de `sw.js`.
 
 ## Tables à plusieurs téléphones
-Le téléphone qui crée la table mène la partie. Les messages passent par des relais MQTT publics et gratuits, chiffrés avec le code de la table. Sans garantie de disponibilité : la liste est dans `BR`, au milieu de `plus.js`.
+Le téléphone qui crée la table mène la partie. Chacun donne son prénom en arrivant, et un bandeau prévient tout le monde (`annonce`, dans `plus.js`). On garde la même table en changeant de jeu.
+
+Pour les jeux de cartes et de lettres, l'état complet circule. Pour les jeux de mots, chaque téléphone retrouve ses mots avec le code, et seul un petit état circule : manche, scores, joueurs (`TB`, dans `index.html`).
+
+Sans réseau, les jeux de mots se jouent avec un QR code qui contient le code et les prénoms, par exemple `#LION45.1~Léa~Tom`. Chacun passe alors les manches sur son téléphone.
+
+Les messages passent par des relais MQTT publics et gratuits, chiffrés avec le code de la table. Sans garantie de disponibilité : la liste est dans `BR`, au milieu de `plus.js`.
 
 ## Micro
 Le blind test à la voix utilise la reconnaissance vocale du navigateur : Chrome et Samsung Internet sur Android, Safari sur iPhone. Le son est transcrit par le fabricant du navigateur (Google ou Apple). Zigzag ne reçoit que le texte et ne garde rien. Sans micro, on répond au clavier ou avec sa dictée.
