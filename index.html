@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr" data-web="1"><head><meta charset="utf-8">
 <title>Zigzag, jeux de file</title>
-<meta name="claude:search" content="Site de seize jeux en français à jouer sur téléphone dans une file d'attente de parc d'attractions. Des jeux de mots façon Pyramide, Time's Up, Undercover ou Taboo, un blind test, un petit bac, un qui suis-je et un tu préfères. Contre l'ordinateur ou à plusieurs : une coinche stéphanoise, un jeu de paris façon Pili Pili, un jeu façon Slam et deux jeux de lettres façon Scrabble. Aussi un bingo du parc et des missions secrètes. Un seul téléphone, ou une partie partagée par code, QR code ou WhatsApp. Illustration de montagnes russes, couleurs vives.">
+<meta name="claude:search" content="Site de vingt et un jeux en français à jouer sur téléphone dans une file d'attente de parc d'attractions ou en voiture. Pour la route, un quiz et des jeux lus à voix haute, où le conducteur joue sans écran. Des jeux de mots façon Pyramide, Time's Up, Undercover ou Taboo, un blind test, un petit bac, un qui suis-je et un tu préfères. Contre l'ordinateur ou à plusieurs : une coinche stéphanoise, un jeu de paris façon Pili Pili, un jeu façon Slam et deux jeux de lettres façon Scrabble. Aussi un bingo du parc et des missions secrètes. Un seul téléphone, ou une partie partagée par code, QR code ou WhatsApp. Illustration de montagnes russes, couleurs vives.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Figtree:wght@400;600;800&display=swap">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#a9e0ef">
@@ -57,11 +57,11 @@ button:disabled{opacity:.45;cursor:default}
 <g stroke="#2f1440" stroke-width="8" stroke-linecap="round"><path d="M180 350V394M290 350V394M400 350V394M510 350V394M620 350V394"/></g>
 </svg>
 <div class="wrap">
-<div><h1>Zigzag</h1><p>Des jeux pour faire avancer la file plus vite.</p></div>
+<div><h1>Zigzag</h1><p>Des jeux pour faire avancer la file, ou la route, plus vite.</p></div>
 <div id="resume"></div>
 <div id="games"></div>
 <div class="row"><button data-a="joinhome">Rejoindre avec un code</button><button data-a="inv" data-v="">Inviter : QR code, WhatsApp</button></div>
-<p style="font-size:15px">Ouvrez la page avant d'entrer dans le parc et gardez l'onglet ouvert : une fois chargée, elle joue sans réseau, sauf YouTube et les tables à plusieurs téléphones.</p>
+<p style="font-size:15px">Ouvrez la page avant de partir et gardez l'onglet ouvert : une fois chargée, elle joue sans réseau, sauf YouTube et les tables à plusieurs téléphones.</p>
 </div></main>
 
 <style>
@@ -105,7 +105,7 @@ dialog h2{font-size:28px;margin-bottom:10px}dialog li{margin:7px 0}dialog ul,dia
 <dialog id="dlg"><div id="dtx"></div><button data-a="close">Compris</button></dialog>
 
 <script src="qrcode.js" async></script>
-<script src="themes.js"></script><script src="cartes.js"></script><script src="lettres.js"></script><script src="chelem.js"></script><script src="voix.js"></script><script src="tuto.js"></script><script src="plus.js"></script>
+<script src="themes.js"></script><script src="cartes.js"></script><script src="lettres.js"></script><script src="chelem.js"></script><script src="voix.js"></script><script src="tuto.js"></script><script src="plus.js"></script><script src="route.js"></script>
 <script>{
 const L=s=>s.trim().split(/\s*,\s*/);
 // ---------- Les mots : ajoutez-en librement, séparés par des virgules ----------
@@ -617,13 +617,13 @@ V.qui=()=>{const d=S.q,multi=!!d.me,h0=top("Qui suis-je ?")+tete(d);
  if(!d.on)return h0+sc+`<div class="card"><div><p class="word">Au tour de ${nm(d,i)}</p><p>Pose le téléphone sur ton front, écran vers les autres.</p></div></div><button class="go" data-a="qon">Je suis prêt</button>`;
  return h0+`<div class="card" style="min-height:40vh"><p class="word" style="font-size:clamp(40px,14vw,80px)">${esc(quiAt(d,d.r-1))}</p></div><p style="text-align:center">Questions posées : <b>${d.qn}</b> sur 10</p><button class="go" data-a="qq" ${d.qn>9?"disabled":""}>Une question de plus</button><div class="two"><button data-a="qok">Trouvé, +${11-d.qn}</button><button data-a="qno">Pas trouvé</button></div>`};
 let last;
-const render=(keep)=>{XP.tour();const home=S.v==="home";$("home").hidden=!home;$("app").hidden=home;
- const g=home?"":XP.vues.includes(S.v)?XP.theme(S.v):S.v==="tsetup"||S.v==="tours"?"tours":["montee","show","kshow"].includes(S.v)?"briques":["blind","bac","qui","intrus","cousue","pref"].includes(S.v)?S.v:S.v==="setup"?(S.set.mode==="join"?readCode(S.set.code)?.g||S.set.g:S.set.g):S.p?.g||"briques";document.body.dataset.g=g;
+const render=(keep)=>{XP.tour();RT.tour();const home=S.v==="home";$("home").hidden=!home;$("app").hidden=home;
+ const g=home?"":RT.vues.includes(S.v)?RT.theme():XP.vues.includes(S.v)?XP.theme(S.v):S.v==="tsetup"||S.v==="tours"?"tours":["montee","show","kshow"].includes(S.v)?"briques":["blind","bac","qui","intrus","cousue","pref"].includes(S.v)?S.v:S.v==="setup"?(S.set.mode==="join"?readCode(S.set.code)?.g||S.set.g:S.set.g):S.p?.g||"briques";document.body.dataset.g=g;
  if(home){const r=[];if(S.p)r.push(["rp",G(S.p.g).n+", manche "+S.p.r]);if(S.m&&!S.m.over)r.push(["rm","La Montée, étage "+(S.m.i+1)]);if(S.t&&S.t.ph!=="end")r.push(["rt","Trois Tours, tour "+(S.t.r+1)]);
- if(S.e&&S.e.i<S.e.parts.length)r.push(["re","Pyramide, "+PNAME(S.e.parts[S.e.i])]);if(S.k)r.push(["rk",S.k.tb?"Pyramide, table "+S.k.tb:"Pyramide, code "+S.k.code]);if(S.d&&S.d.r<=S.d.len)r.push(["rd","Blind test, morceau "+S.d.r]);if(S.b&&S.b.r<=S.b.len)r.push(["rb","Petit bac, manche "+S.b.r]);if(S.q)r.push(["rq","Qui suis-je ?"]);if(S.u)r.push(["ru","L'Intrus, manche "+S.u.r]);if(S.c&&S.c.ph!=="end")r.push(["rc","Bouche cousue"]);if(S.w&&S.w.r<=S.w.n*2)r.push(["rw","Tu préfères ?"]);r.push(...XP.reprises());
+ if(S.e&&S.e.i<S.e.parts.length)r.push(["re","Pyramide, "+PNAME(S.e.parts[S.e.i])]);if(S.k)r.push(["rk",S.k.tb?"Pyramide, table "+S.k.tb:"Pyramide, code "+S.k.code]);if(S.d&&S.d.r<=S.d.len)r.push(["rd","Blind test, morceau "+S.d.r]);if(S.b&&S.b.r<=S.b.len)r.push(["rb","Petit bac, manche "+S.b.r]);if(S.q)r.push(["rq","Qui suis-je ?"]);if(S.u)r.push(["ru","L'Intrus, manche "+S.u.r]);if(S.c&&S.c.ph!=="end")r.push(["rc","Bouche cousue"]);if(S.w&&S.w.r<=S.w.n*2)r.push(["rw","Tu préfères ?"]);r.push(...XP.reprises(),...RT.reprises());
  $("resume").innerHTML=r.length?`<div class="${r.length>1?"two":"row"}">${r.map(x=>`<button data-a="${x[0]}" ${x[2]?`data-v="${x[2]}"`:""}>Reprendre ${esc(x[1])}</button>`).join("")}</div>`:""}
  else if(!XP.garde())$("app").innerHTML=`<div class="wrap">${V[S.v]()}</div>`;
- if(last!==[S.v,S.p?.r,S.t?.ph,S.e?.i,S.e?.ph,S.d?.r,S.b?.r,S.b?.ph,S.q?.r,S.u?.r,S.u?.ph,S.u?.see,S.c?.t,S.c?.ph,S.w?.r,S.w?.pick,XP.cle()].join())scrollTo(0,0);document.body.classList.toggle("ytv",enJeu()&&dj()?.src==="auto");ytBox();ytNote();last=[S.v,S.p?.r,S.t?.ph,S.e?.i,S.e?.ph,S.d?.r,S.b?.r,S.b?.ph,S.q?.r,S.u?.r,S.u?.ph,S.u?.see,S.c?.t,S.c?.ph,S.w?.r,S.w?.pick,XP.cle()].join();save();XP.apres()};
+ if(last!==[S.v,S.p?.r,S.t?.ph,S.e?.i,S.e?.ph,S.d?.r,S.b?.r,S.b?.ph,S.q?.r,S.u?.r,S.u?.ph,S.u?.see,S.c?.t,S.c?.ph,S.w?.r,S.w?.pick,XP.cle(),RT.cle()].join())scrollTo(0,0);document.body.classList.toggle("ytv",enJeu()&&dj()?.src==="auto");ytBox();ytNote();last=[S.v,S.p?.r,S.t?.ph,S.e?.i,S.e?.ph,S.d?.r,S.b?.r,S.b?.ph,S.q?.r,S.u?.r,S.u?.ph,S.u?.see,S.c?.t,S.c?.ph,S.w?.r,S.w?.pick,XP.cle(),RT.cle()].join();save();XP.apres()};
 // ---------- Chrono ----------
 let end=0,iv,ac;
 const beep=()=>{try{navigator.vibrate?.([200,80,300]);[0,.25,.5].forEach(d=>{const o=ac.createOscillator(),v=ac.createGain();o.frequency.value=660;v.gain.value=.25;o.connect(v).connect(ac.destination);o.start(ac.currentTime+d);o.stop(ac.currentTime+d+.17)})}catch{}};
@@ -648,11 +648,11 @@ const rejoue=(d,g,m)=>{if(d.tb)return XP.encore();S.set.g=g;S.set.mode=m||(d.me?
 const A={
 home(){pause();hush();if(!S.x?.lob)sansLien();S.v="home"},close(){$("dlg").close();return 1},
 rules(){pause();const g=G(document.body.dataset.g);$("dtx").innerHTML=`<h2>${g.n}</h2>${g.r}`;$("dlg").showModal();$("dlg").scrollTop=0;return 1},
-open(v){if(XP.ids.includes(v))return void XP.ouvre(v);if(v==="blind"&&WEB&&!S.set.seenAuto&&navigator.onLine){S.set.src="auto";S.set.seenAuto=1}if(v==="tours")S.v="tsetup";else{const s=S.set;s.g=v;s.mode=XP.tient()&&v!=="pref"&&v!=="cousue"?"new":"one";s.me=1;newCode();S.v="setup"}},
+open(v){if(RT.ids.includes(v))return void RT.ouvre(v);if(XP.ids.includes(v))return void XP.ouvre(v);if(v==="blind"&&WEB&&!S.set.seenAuto&&navigator.onLine){S.set.src="auto";S.set.seenAuto=1}if(v==="tours")S.v="tsetup";else{const s=S.set;s.g=v;s.mode=XP.tient()&&v!=="pref"&&v!=="cousue"?"new":"one";s.me=1;newCode();S.v="setup"}},
 joinhome(){S.set.mode="join";S.set.code="";S.set.hn=[];S.v="setup"},
 rp(){S.v="play"},rm(){S.v="montee"},rt(){S.v="tours"},
 opt(v,k){const s=S.set,t=S.tset,d=S.p?.d,n=+v;
- if(k.startsWith("x."))return void XP.opt(v,k);if(k==="th"){s.th=v;s.sel=v==="pl"?"pl":"base"}else if(["vr","mode","src","ans","sel"].includes(k)){s[k]=v;if(v==="new")newCode()}else if(k==="len")s.len=n;else if(k==="eb")S.e.st.bid=n;else if(k==="et")S.e.st.t=n;else if(["wh","ct","cr","kp","px","hl"].includes(k))s[k]=n;else if(k.startsWith("wg"))S.w.g[k[2]]=n;else if(k.startsWith("bp"))S.b.p[k[2]]=n;else if(k==="pack"||k==="me")s[k]=n;
+ if(k.startsWith("x."))return void XP.opt(v,k);if(k.startsWith("r."))return void RT.opt(v,k);if(k==="th"){s.th=v;s.sel=v==="pl"?"pl":"base"}else if(["vr","mode","src","ans","sel"].includes(k)){s[k]=v;if(v==="new")newCode()}else if(k==="len")s.len=n;else if(k==="eb")S.e.st.bid=n;else if(k==="et")S.e.st.t=n;else if(["wh","ct","cr","kp","px","hl"].includes(k))s[k]=n;else if(k.startsWith("wg"))S.w.g[k[2]]=n;else if(k.startsWith("bp"))S.b.p[k[2]]=n;else if(k==="pack"||k==="me")s[k]=n;
  else if(k==="tn")t.n=n;else if(k==="tc")t.c=n;else if(k==="ts")t.s=n;else if(k==="tp")t.pack=n;
  else if(k==="dt")d.t=n;else if(k==="db")d.b=n;else if(k==="dn"){d.n=n;d.a=0}else if(k==="da")d.a=n;else if(k==="dw"){const w=[].concat(d.w??[]);d.w=w.includes(n)?w.filter(x=>x!==n):[...w,n];if(d.w.includes(d.x)&&pouv(S.p)?.id==="vol")d.x=null}else if(k==="dx")d.x=n;else if(k==="dk")d.k=n},
 gop(){const s=S.set;wake();if(s.mode==="join"){const c=readCode(s.code);if(!c)return;const l=s.hn||[];if(c.vr==="emission"&&c.g==="briques"){S.k={code:codeOf(c),i:0};S.v="kshow"}else if(l.length!==c.n||!s.me)return;else if(SOLO.includes(c.g))ouvreJeu(c,false,Math.min(s.me,c.n),l);else startP({...c,noms:l,kp:s.hk},false,Math.min(s.me,c.n))}else{ajoute(S.gn);if(s.names.length<MIN[s.g])return;s.n=s.names.length;if(s.mode==="one")newCode();startP(s,true,s.mode==="one"?0:Math.min(s.me,s.n))}},
@@ -753,8 +753,9 @@ const TB={jeux:["briques","pile","blind","bac","qui","intrus"],
  rapport(B){const d=TB.etat(B);return d&&d.tb===B.code&&!d.lead&&["blind","bac"].includes(B.ge)&&d.me?{r:B.ge==="blind"?d.r-(d.res==null?1:0):d.r-1,s:d.sc[d.me-1]}:null},
  acte(B,id,x){const d=TB.etat(B),i=d?.j?.indexOf(id)??-1;if(i<0||!Number.isFinite(x?.s)||!["blind","bac"].includes(B.ge))return false;d.sc[i]=Math.max(0,Math.min(999,Math.round(x.s)));(d.fa??={})[i]=+x.r||0;return true}};
 const XP=window.ZPLUS({TB,sansLien,gens,partir,ajoute,invite,get S(){return S},V,A,GAMES,$,esc,seg,fs,range,top,hold,render:()=>render(),save,WEB,wake,pl,names,ANIMAUX,BT});
-const CATS=[["mots","Mots et ambiance"],["lettres","Lettres et mots croisés"],["cartes","Cartes"],["jour","Toute la journée"]];
-$("games").innerHTML=CATS.map(([c,t])=>`<h2>${t}</h2><div class="gs">${GAMES.filter(g=>(g.cat||"mots")===c).map(g=>`<button class="game g-${g.id}" data-a="open" data-v="${g.id}"><span class="big">${g.n}</span><span>${g.d}</span><small>${g.w}</small></button>`).join("")}</div>`).join("");
+const RT=window.ZROUTE({get S(){return S},V,A,GAMES,$,esc,seg,fs,top,hold,render:()=>render(),save,wake,gens,partir,ajoute,mix:shuf});
+const CATS=[["route","En voiture"],["mots","Mots et ambiance"],["lettres","Lettres et mots croisés"],["cartes","Cartes"],["jour","Toute la journée"]];
+$("games").innerHTML=CATS.map(([c,t])=>`<h2>${t}</h2><div class="gs">${GAMES.filter(g=>(g.cat||"mots")===c).map(g=>`<button class="game g-${g.id}" data-a="open" data-v="${g.id}"><span class="big">${g.n}</span><span>${g.d}</span><small>${g.w}</small></button>`).join("")}${c==="route"?`<button class="game g-rb" data-a="rbingo"><span class="big">Bingo de la route</span><span>Un camion rouge, un château, des vaches…</span><small>Pour les passagers, chacun sa grille</small></button>`:""}</div>`).join("");
 Object.assign(A,{xr(v){S.v=v}});
 let lastTap=0;
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b||b.disabled)return;const a=b.dataset.a;
@@ -771,6 +772,6 @@ const boot=d=>{let o=d?.S;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catc
  if(o)S={...S,...o};S.set={src:"mel",ans:"oral",len:10,eq:[],...S.set};
  // Les joueurs ont maintenant tous un prénom : les parties numérotées d'avant sont oubliées
  S.set.names=[...new Set((S.set.names||[]).filter(Boolean))].slice(0,8);S.noms=[...new Set([...(S.noms||[]),...S.set.names])].slice(0,16);S.gn||="";for(const k of["p","d","b","q","u","w"])if(S[k]&&(S[k].names||[]).filter(Boolean).length<S[k].n)S[k]=null;if(["play","blind","bac","qui","intrus","pref"].includes(S.v)&&!S[VUE[S.v]])S.v="home";
- for(const x of[S.t,S.e,S.b,S.c])if(x?.ph==="play")x.ph="pause";XP.menage();fromHash();try{render()}catch{S.v="home";S.p=S.m=S.t=S.e=S.k=S.d=S.b=S.q=S.u=S.c=S.w=S.x=null;render()}};
+ for(const x of[S.t,S.e,S.b,S.c])if(x?.ph==="play")x.ph="pause";XP.menage();RT.menage();fromHash();try{render()}catch{S.v="home";S.p=S.m=S.t=S.e=S.k=S.d=S.b=S.q=S.u=S.c=S.w=S.x=null;render()}};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S}));hot?.ready?hot.ready(boot):boot(hot?.data);
 }</script><script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script></body></html>

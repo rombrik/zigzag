@@ -160,7 +160,7 @@ body[data-g=che]{--bg:#5a4be0;--ink:#fff;--soft:#4335bd;--on:#ffc629;--onink:#2f
 body[data-g=jr]{--bg:#8fd8f6;--ink:#2f1440;--soft:#6cc3e8;--on:#2f1440;--onink:#fff}
 body[data-g=bingo]{--bg:#8ce0b4;--ink:#2f1440;--soft:#6acb99;--on:#2f1440;--onink:#fff}
 body[data-g=miss]{--bg:#2b2733;--ink:#fff;--soft:#423c50;--on:#ffc629;--onink:#2f1440}
-.g-coin{background:#14284b}.g-pim{background:#b9d84a;color:#2f1440}.g-scr{background:#7b3f1d}.g-jr{background:#8fd8f6;color:#2f1440}.g-che{background:#5a4be0}.g-bingo{background:#8ce0b4;color:#2f1440}.g-miss{background:#2b2733}
+.g-coin{background:#14284b}.game.g-pim{background:#b9d84a;color:#2f1440}.g-scr{background:#7b3f1d}.game.g-jr{background:#8fd8f6;color:#2f1440}.g-che{background:#5a4be0}.game.g-bingo{background:#8ce0b4;color:#2f1440}.g-miss{background:#2b2733}
 .pc{background:#fff;color:#2f1440;border-radius:9px;box-shadow:0 1px 3px #0006;font:400 23px/1 "Lilita One",sans-serif;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:8px 7px;width:62px;height:88px;min-height:0;position:relative;text-align:left}
 .pc.r{color:#c7361f}.pc small{font:400 22px/1 system-ui,sans-serif}.pc.sm{width:50px;height:68px;font-size:20px;padding:6px;border-radius:8px}.pc.sm small{font-size:18px}
 .pc.num{align-items:center;justify-content:center;font-size:29px;padding:4px}.pc.num.sm{font-size:22px}
