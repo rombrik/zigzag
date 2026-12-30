@@ -756,6 +756,8 @@ const XP=window.ZPLUS({TB,sansLien,gens,partir,ajoute,invite,get S(){return S},V
 const RT=window.ZROUTE({get S(){return S},V,A,GAMES,$,esc,seg,fs,top,hold,render:()=>render(),save,wake,gens,partir,ajoute,mix:shuf});
 const CATS=[["route","En voiture"],["mots","Mots et ambiance"],["lettres","Lettres et mots croisés"],["cartes","Cartes"],["jour","Toute la journée"]];
 $("games").innerHTML=CATS.map(([c,t])=>`<h2>${t}</h2><div class="gs">${GAMES.filter(g=>(g.cat||"mots")===c).map(g=>`<button class="game g-${g.id}" data-a="open" data-v="${g.id}"><span class="big">${g.n}</span><span>${g.d}</span><small>${g.w}</small></button>`).join("")}${c==="route"?`<button class="game g-rb" data-a="rbingo"><span class="big">Bingo de la route</span><span>Un camion rouge, un château, des vaches…</span><small>Pour les passagers, chacun sa grille</small></button>`:""}</div>`).join("");
+// L'aventure a sa propre page : aventure.html
+if(WEB)$("games").querySelector(".gs").insertAdjacentHTML("afterend",`<h2>Aventure</h2><div class="gs"><a class="game" href="aventure.html" style="background:#0d1920;color:#ffb938;text-decoration:none"><span class="big">Le phare des Veuves</span><span>Des cartes à fouiller, des codes, des machines, et un cargo qui arrive à minuit.</span><small>1 à 6 joueurs, façon Unlock, 60 minutes, pour adultes</small></a></div>`);
 Object.assign(A,{xr(v){S.v=v}});
 let lastTap=0;
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b||b.disabled)return;const a=b.dataset.a;

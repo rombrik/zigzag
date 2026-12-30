@@ -20,7 +20,8 @@ Site statique : aucun serveur, aucune compilation.
 - Le blind test à la voix est dans `voix.js` : reconnaissance des réponses, règles de la table et micro. Ses écrans sont dans `plus.js`.
 - Les jeux pour la voiture sont dans `route.js` : questions, vrai ou faux, nombres, histoires et mots, une ligne par élément. Le téléphone lit les textes avec la voix du système.
 - Le tutoriel de coinche est dans `tuto.js` : huit leçons, une ligne par étape. Il s'ouvre directement avec `#tuto-coinche` au bout de l'adresse.
-- Après une modification, augmenter le numéro `zigzag-11` au début de `sw.js`.
+- L'aventure « Le phare des Veuves » est une page à part, `aventure.html`. Histoire, cartes, énigmes, indices et dessins sont dans `aventure-phare.js` (attention, il contient les solutions), le moteur dans `aventure.js`.
+- Après une modification, augmenter le numéro `zigzag-12` au début de `sw.js`.
 
 ## Tables à plusieurs téléphones
 Le téléphone qui crée la table mène la partie. Chacun donne son prénom en arrivant, et un bandeau prévient tout le monde (`annonce`, dans `plus.js`). On garde la même table en changeant de jeu.
