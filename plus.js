@@ -1,6 +1,6 @@
 // Jeux ajoutés : bingo du parc, missions secrètes, Ça pique !, coinche stéphanoise, Chelem, jeux de lettres, blind test à la voix. Affichage et parties à plusieurs téléphones.
 window.ZPLUS=Z=>{
-const{V,A,GAMES,$,esc,seg,fs,range,top,hold,render,WEB,wake,pl,gens,partir,ajoute,TB,ANIMAUX}=Z,{C,P,mix}=ZCARTES,{S:L}=ZLETTRES,H=ZCHELEM,ES=ZESPIONS,{B:VT,M:MIC}=ZVOIX,BT=Z.BT;
+const{V,A,GAMES,$,esc,seg,fs,range,top,hold,render,WEB,wake,pl,gens,partir,ajoute,TB,ANIMAUX}=Z,{C,P,mix}=ZCARTES,{S:L}=ZLETTRES,H=ZCHELEM,ES=ZESPIONS,SO=ZSOC,{B:VT,M:MIC}=ZVOIX,BT=Z.BT;
 const X=()=>{const s=Z.S;s.x??={};s.x.set??={};s.x.id??=Math.random().toString(36).slice(2,10);
  // Ancienne version pour petits : réglages et parties en cours oubliés
  if(!s.x.v){s.x.v=1;if(!s.x.jr?.net)delete s.x.jr;delete s.x.set.jr}
@@ -8,9 +8,9 @@ const X=()=>{const s=Z.S;s.x??={};s.x.set??={};s.x.id??=Math.random().toString(3
  if(s.x.v<2){s.x.v=2;if(s.x.set.coin?.pas===10)s.x.set.coin.pas=5}
  // Tutoriel de coinche : une leçon ajoutée en sixième place
  if(s.x.v<3){s.x.v=3;const t=s.x.tu,d=i=>i>4?i+1:i;if(t){t.fait=t.fait.map(d);t.c=t.c==null?t.c:d(t.c);t.pc=t.pc==null?t.pc:d(t.pc)}}return s.x};
-const DEF={bingo:{th:"parc",c:4},miss:{},pim:{tel:"one",n:4,h:1,mis:1},coin:{tel:"one",h:1,duo:1,but:1000,ann:1,anc:1,pas:5,sa:1,aide:0},scr:{tel:"one",n:2,h:1,lv:2},jr:{tel:"one",n:2,h:1,lv:2},che:{tel:"one",n:3,h:1,nv:1,lv:2,man:2,ch:1},bv:{rep:"x",jh:1},mx:{tel:"one",eq:2,lv:1,c:24}};
+const DEF={bingo:{th:"parc",c:4},miss:{},pim:{tel:"one",n:4,h:1,mis:1},coin:{tel:"one",h:1,duo:1,but:1000,ann:1,anc:1,pas:5,sa:1,aide:0},scr:{tel:"one",n:2,h:1,lv:2},jr:{tel:"one",n:2,h:1,lv:2},che:{tel:"one",n:3,h:1,nv:1,lv:2,man:2,ch:1},bv:{rep:"x",jh:1},mx:{tel:"one",eq:2,lv:1,c:24},dix:{tel:"one",len:5},uni:{tel:"one",len:7,lv:1},flp:{tel:"one",n:4,h:1,but:200,ri:0},sky:{tel:"one",n:3,h:1,but:100},mine:{tel:"one",n:5,h:1,man:3}};
 // « nm » : les prénoms des joueurs de ce téléphone. Personne : on joue seul contre l'ordinateur
-const maxi=g=>g==="mx"?12:g==="coin"||["scr","jr","che"].includes(g)?4:8;
+const maxi=g=>g==="mx"?12:g==="dix"||g==="mine"?10:g==="coin"||["scr","jr","che"].includes(g)?4:8;
 const st=g=>{const o=X().set[g]={...DEF[g],...X().set[g]};if(!Array.isArray(o.nm))o.nm=[];if(DEF[g].h){o.h=Math.max(1,o.nm.length);if(o.n&&o.tel!=="new")o.n=Math.max(o.n,o.nm.length)}return o};
 const jeuT=B=>!!B&&TB.jeux.includes(B.g),nomJ=g=>NG[g]||GAMES.find(x=>x.id===g)?.n||"Table";
 const IDS=Object.keys(DEF),li=s=>s.trim().split("\n").map(x=>x.trim()).filter(Boolean);
@@ -140,9 +140,10 @@ const MISS=li(`1|Fais dire « saucisse » à quelqu'un sans le dire toi-même.
 3|Fais parler tout le groupe en chuchotant pendant une minute.
 3|Organise un pierre-feuille-ciseaux entre deux personnes pour décider de quelque chose.`).map(x=>{const[p,t]=x.split("|");return{p:+p,t}});
 const BOTS={coin:["Dédé","Josette","Marius"],pim:["Paprika","Cayenne","Espelette","Curry","Harissa","Moutarde","Raifort"],scr:["Robot Zig","Robot Zag","Robot Zou"],jr:["Robot Zig","Robot Zag","Robot Zou"],che:["Robot Zig","Robot Zag","Robot Zou"]};
-const NG={bingo:"Bingo du parc",miss:"Missions secrètes",pim:"Ça pique !",coin:"Coinche stéphanoise",scr:"Compte Triple",jr:"Compte Double",che:"Chelem",bv:"Blind test à la voix",mx:"Mots espions"};
+const NG={bingo:"Bingo du parc",miss:"Missions secrètes",pim:"Ça pique !",coin:"Coinche stéphanoise",scr:"Compte Triple",jr:"Compte Double",che:"Chelem",bv:"Blind test à la voix",mx:"Mots espions",...SO.NOMS};
+for(const g of["flp","sky","mine"])BOTS[g]=SO.BOTS;
 // Jeux où l'on peut arriver et repartir en cours de partie, sans robot
-const libre=g=>g==="bv"||g==="mx";
+const libre=g=>g==="bv"||g==="mx"||coop(g),coop=g=>g==="dix"||g==="uni";
 const tel=`<li><b>Un seul téléphone :</b> contre l'ordinateur, ou à plusieurs en se passant le téléphone. L'écran se cache entre deux joueurs.</li>${WEB?`<li><b>Chacun le sien :</b> partage le code ou le QR code. Chacun donne son prénom en arrivant, et tout le monde est prévenu. Il faut du réseau, et le téléphone qui a créé la table doit rester ouvert. L'ordinateur complète si vous n'êtes pas assez.</li>`:""}`;
 GAMES.push(
 {id:"mx",cat:"mots",n:NG.mx,d:"Un seul indice pour faire trouver plusieurs mots.",w:"2 à 12 joueurs, façon Codenames",r:`<ul><li>Sur la grille se cachent les <b>agents</b> des Rouges, ceux des Bleus, des <b>passants</b> et une <b>bombe</b>. Seuls les deux maîtres-espions voient le plan.</li><li><b>L'indice :</b> à son tour, le maître-espion donne <b>un seul mot</b> et <b>un nombre</b>. « Animal, 3 » veut dire que trois mots de son équipe vont avec « animal ». Il ne dit rien d'autre et ne fait pas de grimace.</li><li>L'indice ne peut pas être un mot encore visible sur la grille, ni un mot de sa famille.</li><li><b>L'équipe</b> en discute, puis révèle les mots un par un. Elle peut en révéler un de plus que le nombre, et s'arrêter quand elle veut après le premier.</li><li><b>Un agent à vous :</b> continuez. <b>Un passant ou un agent adverse :</b> le tour s'arrête. <b>La bombe :</b> vous perdez tout de suite.</li><li>La première équipe qui a trouvé tous ses agents gagne. Celle qui commence en a un de plus.</li><li><b>À deux ou trois, ou tous ensemble :</b> une seule équipe. À la fin de chaque tour, l'ennemi trouve un de ses agents. Finissez avant lui.</li><li><b>Un seul téléphone :</b> le maître-espion le prend pour voir le plan et donner son indice, puis le rend à son équipe.</li>${WEB?`<li><b>Chacun le sien :</b> chacun choisit son équipe, et le plan ne s'affiche que chez les maîtres-espions. Il faut du réseau, et le téléphone qui a créé la table doit rester ouvert. On peut arriver en cours de partie.</li>`:""}</ul>`},
@@ -153,6 +154,8 @@ GAMES.push(
 {id:"jr",cat:"lettres",n:NG.jr,d:"Une grille plus petite et un robot qui s'adapte.",w:"1 à 4 joueurs, dès 8 ans",r:`<ul><li>Même jeu que ${NG.scr}, en plus rapide : 11 cases sur 11, 60 lettres, et un sac avec moins de lettres difficiles.</li><li>Touche une case de départ, puis tes lettres : elles se posent à la suite. Touche la même case pour changer de sens, ou une lettre posée pour la reprendre.</li><li>Le premier mot passe par le centre, les suivants touchent une lettre déjà posée.</li><li>Bleu : lettre double ou triple. Rose et rouge : mot double ou triple.</li><li><b>Les longs mots rapportent plus :</b> 5 lettres posées d'un coup, 5 points de plus. 6 lettres, 10 points. 7 lettres, 30 points.</li><li><b>Coup de pouce :</b> d'abord un indice sur un mot possible. Touche encore pour le voir, trois fois par partie.</li><li><b>Le robot :</b> facile, à ton niveau (il suit ton score) ou fort.</li>${tel}</ul>`},
 {id:"bingo",cat:"jour",n:NG.bingo,d:"Repère un pigeon effronté, un bonnet à pompon…",w:"Chacun sa grille, toute la journée",r:`<ul><li>Chacun ouvre le jeu sur son téléphone : la grille est différente à chaque fois.</li><li>Tu vois quelque chose de ta grille ? Touche la case. Les autres doivent l'avoir vu aussi.</li><li>Une ligne, une colonne ou une diagonale : crie « Ligne ! ». Tout rempli : « Bingo ! »</li><li>La grille reste enregistrée si tu fermes la page.</li></ul>`},
 {id:"miss",cat:"jour",n:NG.miss,d:"Un défi discret à réussir sans te faire prendre.",w:"1 à 8 joueurs, toute la journée",r:`<ul><li>Chacun a trois missions secrètes, de 1 à 3 points. Réussis-les dans la journée, l'air de rien.</li><li><b>Réussie :</b> tu marques les points et une nouvelle mission arrive.</li><li><b>Grillé :</b> si quelqu'un devine ta mission, tu perds 1 point et elle change.</li><li>On peut tout jouer sur un seul téléphone, ou chacun sur le sien, sans ajouter de prénom.</li><li>Restez gentils avec les inconnus et les employés du parc.</li></ul>`});
+
+GAMES.push(...SO.JEUX(tel,WEB));
 
 // ============================== STYLE ==============================
 const css=document.createElement("style");css.textContent=`
@@ -215,7 +218,7 @@ body[data-g=miss]{--bg:#2b2733;--ink:#fff;--soft:#423c50;--on:#ffc629;--onink:#2
 .mx i{position:absolute;top:1px;right:4px;font-style:normal;font-size:11px}.mx em{position:absolute;inset:auto 0 0;background:#2f1440;color:#fff;font-style:normal;font-size:10.5px;text-transform:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 3px}
 .mx2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mx2>div{border-radius:16px;padding:10px 12px;color:#fff;font-weight:600;line-height:1.35;align-content:start;display:grid}.mx2 .c0,.mxs .c0{background:#c7361f;color:#fff}.mx2 .c1,.mxs .c1{background:#1d57b5;color:#fff}.mxs{gap:8px}.mxs div{padding:5px 10px;font-size:14px}.mxs b{font-size:25px}
 .mxi{text-align:center;background:var(--soft);border-radius:14px;padding:8px 12px}.mxi b{font:400 27px/1.1 "Lilita One",sans-serif;overflow-wrap:anywhere}
-`;document.head.append(css);
+${SO.CSS}`;document.head.append(css);
 // Bandeau « Léa a rejoint la partie », le même sur tous les téléphones
 const ann=document.createElement("div");ann.id="ann";ann.setAttribute("role","status");document.body.append(ann);let anT=0,anQ=[],anD=0;
 // Un message reste 3,6 s, ou 1,5 s quand un autre attend
@@ -229,7 +232,7 @@ const dis=t=>{anQ.push({l:[],t,bye:true});file()};
 let U={},tm=0;
 // Blind test à la voix : seul le téléphone qui passe la musique connaît le morceau
 const BV={tour:VT.tour,morceau:()=>{const Q=X().bv,d=Q?.d;if(d)d.r=Math.min(Q.T.r,d.len);return BT.titre(d)},act:(T,s,a)=>VT.act(T,s,a,{chanson:BV.morceau})};
-const eng=Q=>Q.g==="bv"?BV:Q.g==="mx"?ES:Q.g==="coin"?C:Q.g==="pim"?P:Q.g==="che"?H:L;
+const eng=Q=>SO.E[Q.g]||(Q.g==="bv"?BV:Q.g==="mx"?ES:Q.g==="coin"?C:Q.g==="pim"?P:Q.g==="che"?H:L);
 const cur=()=>{const g=Z.S.v;return X()[g]?.T?X()[g]:null};
 const hum=Q=>Q.seats.map((s,i)=>s.k==="hum"?i:-1).filter(i=>i>=0);
 const moi=Q=>Q.net?Q.net.me:hum(Q).length===1?hum(Q)[0]:Q.seen??-1;
@@ -241,12 +244,12 @@ const suite=()=>{clearTimeout(tm);const Q=cur();if(!Q||document.hidden)return;if
  // Chelem : n'importe qui peut agir, le moteur donne le prochain coup automatique et son délai
  if(Q.g==="che"){const n=H.auto(Q.T,Q.seats);if(n)tm=setTimeout(()=>{if(cur()===Q&&!joue(n.s,n.a))suite()},n.ms);return}
  const E=eng(Q),t=E.tour(Q.T);
- if(t>=0&&Q.seats[t].k==="bot")tm=setTimeout(()=>{if(cur()===Q)joue(t,E.bot(Q.T,t))},["scr","jr"].includes(Q.g)?800:Q.T.ph==="bid"?750:650);
+ if(t>=0&&Q.seats[t].k==="bot")tm=setTimeout(()=>{if(cur()===Q)joue(t,E.bot(Q.T,t))},["scr","jr"].includes(Q.g)?800:SO.E[Q.g]?1100:Q.T.ph==="bid"?750:650);
  else if(t<0&&Q.T.ph==="pli")tm=setTimeout(()=>{if(cur()===Q&&Q.T.ph==="pli")joue(0,{go:1})},1700)};
 const joue=(s,a)=>{const Q=cur();if(!Q)return false;if(Q.net&&!Q.net.host){Net.agit(Q,a);return true}
  if(!eng(Q).act(Q.T,s,a))return false;Q.v=(Q.v||0)+1;if(Q.net)Net.etat();render();return true};
 const lance=(g,T,seats,net)=>{U={};X()[g]={g,T,seats,v:1,seen:-1,...(net?{net}:{})};Z.S.v=g;wake()};
-const dep=(g,o)=>g==="mx"?ES.neuf({n:o.n,c:o.c,lv:o.lv,eq:o.eq,un:o.tel!=="new"||!WEB,vu:X().mxv||[]}):g==="coin"?C.neuf({but:o.but,ann:o.ann,anc:o.anc,pas:o.pas,sa:o.sa}):g==="pim"?P.neuf({n:o.n,mis:o.mis}):g==="che"?H.neuf({n:o.n,lv:o.nv,r:o.lv,nm:o.man,ch:o.ch,vq:X().vuq||[],vm:X().vum||[]}):L.neuf({g,n:o.n,lv:o.lv});
+const dep=(g,o)=>SO.E[g]?SO.E[g].neuf({...o,un:o.tel!=="new"||!WEB,vu:X()[g+"v"]||[]}):g==="mx"?ES.neuf({n:o.n,c:o.c,lv:o.lv,eq:o.eq,un:o.tel!=="new"||!WEB,vu:X().mxv||[]}):g==="coin"?C.neuf({but:o.but,ann:o.ann,anc:o.anc,pas:o.pas,sa:o.sa}):g==="pim"?P.neuf({n:o.n,mis:o.mis}):g==="che"?H.neuf({n:o.n,lv:o.nv,r:o.lv,nm:o.man,ch:o.ch,vq:X().vuq||[],vm:X().vum||[]}):L.neuf({g,n:o.n,lv:o.lv});
 const places=(g,o,nh)=>{const n=g==="coin"?4:o.n,b=[...BOTS[g]],hs=g==="coin"&&nh===2&&o.duo?[0,2]:range(0,nh-1).map(x=>x[0]);let k=0;return range(0,n-1).map(([i])=>hs.includes(i)?{k:"hum",n:nh>1?o.nm[k++]:"Toi"}:{k:"bot",n:b.shift()||"Robot"})};
 // Dictionnaire : chargé à la première partie de lettres
 let dicP;const dico=()=>L.charge()?Promise.resolve():dicP??=new Promise((r,n)=>{const s=document.createElement("script");s.src="mots.js";s.onload=()=>{L.charge();r()};s.onerror=()=>{dicP=null;s.remove();n()};document.head.append(s)});
@@ -277,10 +280,10 @@ const Net={code:"",ws:[],host:false,cle:null,tp:"",vus:new Set,att:null,
   if(o.t==="hi"){const l=Q?Q.seats:B.seats,n=String(o.n||"").replace(/\s+/g," ").trim().slice(0,16)||"Invité",d=l.find(s=>s.id===o.id);let neuf=!d;
    // Deux « Léa » à la même table : la deuxième devient « Léa 2 »
    const seul=()=>{let x=n,k=2;while(l.some(s=>s!==d&&s.n.toLowerCase()===x.toLowerCase()))x=n.slice(0,14)+" "+k++;return x};
-   if(d){if((d.dit||d.n)!==n)d.n=seul();d.dit=n;if(Q&&libre(Q.g)){const i=l.indexOf(d);neuf=Q.T.off.includes(i);if(Q.g==="mx"){if(neuf)ES.revient(Q.T,i)}else Q.T.off=Q.T.off.filter(x=>x!==i)}}
-   else{const s={k:"net",id:o.id,n:seul(),dit:n};if(Q&&!libre(Q.g)){const b=l.find(s=>s.k==="bot");if(b)Object.assign(b,s);else neuf=false}else if(l.length<B.max){l.push(s);if(Q?.g==="mx")ES.entre(Q.T);else if(Q)Q.T.sc.push(0)}else neuf=false}
+   if(d){if((d.dit||d.n)!==n)d.n=seul();d.dit=n;if(Q&&libre(Q.g)){const i=l.indexOf(d);neuf=Q.T.off.includes(i);if(eng(Q).revient){if(neuf)eng(Q).revient(Q.T,i)}else Q.T.off=Q.T.off.filter(x=>x!==i)}}
+   else{const s={k:"net",id:o.id,n:seul(),dit:n};if(Q&&!libre(Q.g)){const b=l.find(s=>s.k==="bot");if(b)Object.assign(b,s);else neuf=false}else if(l.length<B.max){l.push(s);if(Q&&eng(Q).entre)eng(Q).entre(Q.T);else if(Q)Q.T.sc.push(0)}else neuf=false}
    if(neuf)annonce([l.find(s=>s.id===o.id).n]);this.etat();if(["xlob",B.g].includes(Z.S.v)&&!(jt&&B.on))render()}
-  if(o.t==="bye"){const s=(Q?Q.seats:B.seats).find(s=>s.id===o.id);if(!s||s.k!=="net")return;const n=s.n;if(Q?.g==="mx"){const i=Q.seats.indexOf(s);if(!ES.la(Q.T,i))return;ES.part(Q.T,i)}else if(Q?.g==="bv"){const i=Q.seats.indexOf(s);if(Q.T.off.includes(i))return;Q.T.off.push(i);delete Q.T.ec[i];if(Q.T.ph==="joue")VT.tous(Q.T,{chanson:BV.morceau})}else if(Q){s.k="bot";s.n+=" (robot)";delete s.id;delete s.dit}else B.seats=B.seats.filter(x=>x!==s);annonce([n],1);this.etat();if(!(jt&&B.on))render()}
+  if(o.t==="bye"){const s=(Q?Q.seats:B.seats).find(s=>s.id===o.id);if(!s||s.k!=="net")return;const n=s.n;if(Q&&eng(Q).part){const i=Q.seats.indexOf(s);if(Q.T.off.includes(i))return;eng(Q).part(Q.T,i)}else if(Q?.g==="bv"){const i=Q.seats.indexOf(s);if(Q.T.off.includes(i))return;Q.T.off.push(i);delete Q.T.ec[i];if(Q.T.ph==="joue")VT.tous(Q.T,{chanson:BV.morceau})}else if(Q){s.k="bot";s.n+=" (robot)";delete s.id;delete s.dit}else B.seats=B.seats.filter(x=>x!==s);annonce([n],1);this.etat();if(!(jt&&B.on))render()}
   if(o.t==="act"&&jt){if(B.on&&!this.vus.has(o.a)){this.vus.add(o.a);if(TB.acte(B,o.id,o.x)&&TB.ici(B))render()}this.etat()}
   if(o.t==="act"&&Q){if(this.vus.has(o.a))return this.etat();this.vus.add(o.a);const s=Q.seats.findIndex(s=>s.id===o.id);if(s<0)return;if(eng(Q).act(Q.T,s,o.x)){Q.v++;this.etat();if(Z.S.v===Q.g)render()}else this.etat()}},
  // --- côté invité ---
@@ -330,15 +333,18 @@ V.xset=()=>{const g=X().g,o=st(g);let h=top(NG[g]);
  if(g==="bingo")return h+fs("Grille",xs(g,"th",[["parc","Dans le parc"],["route","Sur la route"]],"q"))+fs("Taille",xs(g,"c",[[3,"3 × 3, rapide"],[4,"4 × 4"]],"q"))+go("Nouvelle grille","xgo");
  if(g==="miss")return h+gens(o.nm,0,8,o.nm.length>1?"Touche un prénom pour le retirer.":"Seul sur ce téléphone, n'ajoute personne : les missions sont pour toi. À plusieurs, ajoutez tout le monde.")+go("Distribuer les missions","xgo");
  if(WEB)h+=fs("Téléphones",xs(g,"tel",[["one","Un seul"],["new","Chacun le sien"]],"q"));const nu=WEB&&o.tel==="new";
- if(g==="mx")h+=fs("Équipes",xs(g,"eq",[[2,"Rouges contre Bleus"],[1,"Tous ensemble, dès 2"]],"q"))+(nu&&o.eq===2?"<p>À deux ou trois, vous jouez tous ensemble.</p>":"")+fs("Mots",xs(g,"lv",[[1,"Dès 8 ans"],[2,"Plus variés"],[3,"Parc"]]))+fs("Grille",xs(g,"c",[[16,"16 mots, rapide"],[24,"24 mots"]],"q"));else{
- if(g!=="coin")h+=fs(nu?"L'ordinateur complète jusqu'à":"Joueurs, ordinateur compris",xs(g,"n",range(g==="pim"?3:2,g==="pim"?8:4),"n"));const nm=g==="coin"?4:o.n;
+ if(coop(g)){if(!nu)h+=gens(o.nm,3,maxi(g),"Vous vous passez le téléphone, et l'écran se cache entre deux joueurs.");h+=g==="dix"?fs("Manches",xs(g,"len",[[3,"3, rapide"],[5,"5"],[8,"8"]])):fs("Mots",xs(g,"lv",[[1,"Dès 8 ans"],[2,"Plus variés"],[3,"Parc"]]))+fs("Manches",xs(g,"len",[[5,"5, rapide"],[7,"7"],[13,"13"]]))}else if(g==="mx")h+=fs("Équipes",xs(g,"eq",[[2,"Rouges contre Bleus"],[1,"Tous ensemble, dès 2"]],"q"))+(nu&&o.eq===2?"<p>À deux ou trois, vous jouez tous ensemble.</p>":"")+fs("Mots",xs(g,"lv",[[1,"Dès 8 ans"],[2,"Plus variés"],[3,"Parc"]]))+fs("Grille",xs(g,"c",[[16,"16 mots, rapide"],[24,"24 mots"]],"q"));else{
+ if(g!=="coin")h+=fs(nu?"L'ordinateur complète jusqu'à":"Joueurs, ordinateur compris",xs(g,"n",range(g==="pim"||g==="mine"?3:2,SO.E[g]?maxi(g):g==="pim"?8:4),"n"));const nm=g==="coin"?4:o.n;
  const k=o.nm.length;if(!nu)h+=gens(o.nm,0,maxi(g),k<2?"Tu joues contre l'ordinateur"+(g==="coin"?", avec un partenaire robot":"")+". Vous êtes plusieurs ? Ajoutez tout le monde, toi aussi.":(g==="che"?"Posez le téléphone au milieu : chacun a son buzzer":"Vous vous passez le téléphone")+(k<nm?", et l'ordinateur complète.":".")+(g==="coin"&&k>2?` <b>Équipe A :</b> ${esc(o.nm[0])} et ${esc(o.nm[2])}. <b>Équipe B :</b> ${esc(o.nm[1])} et ${esc(o.nm[3]||"un robot")}.`:""));
  }if(g==="coin"){h=h.replace("</h2><button data-a=\"rules\">Règles</button></div>",x=>x+`<button data-a="tuto" style="background:#fff;color:#14284b">Apprendre à jouer, pas à pas</button>`);if(!nu&&o.h===2)h+=fs("Vous êtes",xs(g,"duo",[[1,"Partenaires"],[0,"Adversaires"]],"q"));h+=fs("Partie en",xs(g,"but",[[500,"500"],[1000,"1000"],[2000,"2000"]]))+fs("Conseils pour débutants, sur ce téléphone",xs(g,"aide",[[0,"Non"],[1,"Oui"]],"q"))+`<details ${U.det?"open":""} data-det><summary style="font-weight:800;min-height:44px;cursor:pointer">Règles de la table</summary><div style="display:grid;gap:14px">${fs("Enchères",xs(g,"pas",[[5,"82, 85, 90…"],[10,"82, 90, 100…"],[1,"Au point près"]]))}${fs("Tierces, cinquantes, cents, carrés",xs(g,"ann",[[1,"Avec"],[0,"Sans"]],"q"))}${o.ann?fs("Les annonces aident à faire le contrat",xs(g,"anc",[[1,"Oui"],[0,"Non"]],"q")):""}${fs("Sans-atout",xs(g,"sa",[[1,"Autorisé"],[0,"Non"]],"q"))}</div></details>`}
+ if(g==="flp")h+=fs("Partie en",xs(g,"but",[[100,"100, rapide"],[200,"200"]],"q"))+fs("Afficher le risque de doublon",xs(g,"ri",[[0,"Non"],[1,"Oui"]],"q"));
+ if(g==="sky")h+=fs("On s'arrête à",xs(g,"but",[[0,"1 manche"],[50,"50 points"],[100,"100 points"]]));
+ if(g==="mine")h+=fs("Manches",xs(g,"man",[[1,"1, rapide"],[3,"3"]],"q"));
  if(g==="pim")h+=fs("Missions",xs(g,"mis",[[1,"Une par manche"],[0,"Sans, pour apprendre"]],"q"));
  if(g==="che")h+=fs("Questions et mots",xs(g,"nv",[[1,"Dès 10 ans"],[2,"Plus difficiles"]],"q"));
  if(["scr","jr","che"].includes(g)&&(nu||o.h<o.n))h+=fs("Niveau de l'ordinateur",xs(g,"lv",[[1,"Facile"],[2,g==="jr"?"À ton niveau":"Moyen"],[3,g==="scr"?"Expert":"Fort"]]));
  if(g==="che")h+=fs("Manches avant la finale",xs(g,"man",[[1,"1, environ 7 min"],[2,"2, environ 12 min"]],"q"))+fs("Chronomètre",xs(g,"ch",[[1,"Normal"],[2,"Long"],[0,"Sans"]]));
- return h+(nu?inNom()+`<p>Il faut du réseau. Garde ce téléphone ouvert : c'est lui qui mène la partie.</p>`+(garde2()?.seats.length>maxi(g)?`<p><b>Vous êtes ${garde2().seats.length} à la table ${garde2().code}, et ${NG[g]} se joue à ${maxi(g)} au plus.</b> Choisis un autre jeu, ou un seul téléphone.</p>`:goN(libT("Créer la table"),"xtable")):go("Commencer","xgo"))};
+ return h+(nu?inNom()+`<p>Il faut du réseau. Garde ce téléphone ouvert : c'est lui qui mène la partie.</p>`+(garde2()?.seats.length>maxi(g)?`<p><b>Vous êtes ${garde2().seats.length} à la table ${garde2().code}, et ${NG[g]} se joue à ${maxi(g)} au plus.</b> Choisis un autre jeu, ou un seul téléphone.</p>`:goN(libT("Créer la table"),"xtable")):coop(g)?partir("xgo",3,o.nm):go("Commencer","xgo"))};
 V.xlob=()=>{const B=X().lob;if(!B)return top("Table");let h=top(nomJ(B.g));const l=B.seats||[],id=X().id,jt=jeuT(B),eq=B.g==="coin"||B.g==="briques",ici=l.some(s=>s.id===id);
  if(!B.host&&!B.recu)return h+`<div class="info"><h2>${B.code}</h2><p>On cherche la table… <span id="xnet" role="status">${etatNet()}</span></p></div><p>Le téléphone qui a créé la table doit être allumé, avec Zigzag ouvert.</p><button data-a="xquit">Annuler</button>`;
  if(!B.host&&!ici)return h+`<div class="info"><h2>${l.length>=B.max?"Cette table est complète":B.on?"La partie est en cours":"Tu n'es plus à la table"}</h2><p>${B.on&&l.length<B.max?"Reste ici : tu auras ta place à la prochaine partie. À table : ":""}${l.map(s=>esc(s.n)).join(", ")}${B.on&&l.length<B.max?".":""}</p></div>${l.length>=B.max||B.on?"":go("Reprendre ma place","tsalut")}<button data-a="xquit">Quitter la table</button>`;
@@ -350,6 +356,7 @@ V.xlob=()=>{const B=X().lob;if(!B)return top("Table");let h=top(nomJ(B.g));const
  if(B.host&&B.g==="bv")h+=`<p>${l.length?"On peut encore arriver en cours de partie.":"Invite au moins une personne : ce téléphone ne fait que passer la musique."}</p>`+go("Commencer","xstart",!l.length)+chg;
  else if(B.host&&jt){const min=TB.min({...Z.S.set,g:B.g}),mq=min-l.length;h+=(eq&&l.length>2?`<button data-a="xmix">Changer les équipes</button>`:"")+`<p>${mq>0?`Il faut encore ${pl(mq,"joueur")}. Chacun scanne le QR code et donne son prénom.`:"On peut encore arriver en cours de partie."}</p>`+go("Commencer","xstart",mq>0)+chg}
  else if(B.host&&B.g==="mx")h+=`<p>${l.length<2?"Il faut encore un joueur. Chacun scanne le QR code et donne son prénom.":"Vous choisirez les équipes à l'écran suivant. On peut encore arriver en cours de partie."}</p>`+go("Commencer","xstart",l.length<2)+chg;
+ else if(B.host&&coop(B.g))h+=`<p>${l.length<3?`Il faut encore ${pl(3-l.length,"joueur")}. Chacun scanne le QR code et donne son prénom.`:"On peut encore arriver en cours de partie."}</p>`+go("Commencer","xstart",l.length<3)+chg;
  else if(B.host)h+=(eq&&l.length>1?`<button data-a="xmix">Changer les équipes</button>`:"")+`<p>${l.length<placeT(B)?`L'ordinateur jouera ${placeT(B)-l.length>1?`à ${placeT(B)-l.length} places`:"à une place"}. Quelqu'un peut encore la prendre en cours de partie.`:l.length<B.max?"Attends que tout le monde soit là : ce jeu n'accepte personne en cours de partie.":"Tout le monde est là."}</p>`+go("Commencer","xstart")+chg;else if(!B.on)h+=`<p>On attend que ${B.hn?`<b>${esc(B.hn)}</b>`:"le créateur de la table"} lance la partie.</p>`;
  return h+`<button data-a="xquit">Quitter la table</button>`};
 // Suite de l'écran de réglage des jeux de mots, quand chacun a son téléphone
@@ -542,7 +549,7 @@ V.bv=()=>{const Q=cur();if(!Q)return top("Blind test")+go("Nouvelle partie","bvn
   if(lib)h+=`<div class="row" style="flex-wrap:nowrap;gap:8px"><input id="bvt" autocomplete="off" autocorrect="off" enterkeyhint="send" aria-label="Écrire ta réponse" placeholder="Ou écris-la ici" value="${esc(U.tx||"")}" style="flex:1;min-width:0"><button data-a="bvok" style="flex:none;width:auto;padding-inline:18px">OK</button></div>`+z("b",`<button data-a="bvpas">Je ne sais pas</button>`)}
  return h+(h1?z("h",`<div class="two"><button data-a="bvrel">Relancer la musique</button><button data-a="bvvoir">Montrer la réponse</button></div>`+ytm+(T.src==="auto"?`<p>La vidéo est cachée tout en bas de la page. Ne descends pas, le titre s'y affiche.</p>`:"")):"")};
 // Un message arrive pendant qu'on écrit ou qu'on dicte : on ne touche qu'au reste de l'écran, sinon le clavier se ferme
-let clg="";const garde=()=>{const a=document.activeElement,v=Z.S.v,d=v==="blind"?Z.S.d:v==="bac"?Z.S.b:null,k=[v,d?.code,d?.r,d?.ph,d?.res,d?.q,d?.show].join("/"),meme=k===clg;clg=k;const champ=v==="bv"?a?.id==="bvt":v==="mx"?a?.id==="mxt":d?.tb&&meme&&(v==="blind"?a?.id==="bt":/^bc\d$/.test(a?.id||""));if(!champ)return false;const t=document.createElement("template");t.innerHTML=V[v]();if(!t.content.querySelector("#"+a.id))return false;const n=t.content.querySelectorAll("[data-z]"),o=[...document.querySelectorAll("#app [data-z]")];if(n.length!==o.length)return false;n.forEach((x,i)=>{if(o[i].dataset.z===x.dataset.z&&o[i].innerHTML!==x.innerHTML)o[i].innerHTML=x.innerHTML});return true};
+let clg="";const garde=()=>{const a=document.activeElement,v=Z.S.v,d=v==="blind"?Z.S.d:v==="bac"?Z.S.b:null,k=[v,d?.code,d?.r,d?.ph,d?.res,d?.q,d?.show].join("/"),meme=k===clg;clg=k;const champ=v==="bv"?a?.id==="bvt":v==="mx"?a?.id==="mxt":v==="uni"?/^un[01d]$/.test(a?.id||""):d?.tb&&meme&&(v==="blind"?a?.id==="bt":/^bc\d$/.test(a?.id||""));if(!champ)return false;const t=document.createElement("template");t.innerHTML=V[v]();if(!t.content.querySelector("#"+a.id))return false;const n=t.content.querySelectorAll("[data-z]"),o=[...document.querySelectorAll("#app [data-z]")];if(n.length!==o.length)return false;n.forEach((x,i)=>{if(o[i].dataset.z===x.dataset.z&&o[i].innerHTML!==x.innerHTML)o[i].innerHTML=x.innerHTML});return true};
 let bvt=0,bvd=0;
 const envoiV=(a,s)=>{const Q=cur();return Q?.g==="bv"?joue(s??moi(Q),{no:Q.T.no,...a}):false};
 document.addEventListener("input",e=>{if(e.target.id!=="bvt")return;U.tx=e.target.value;clearTimeout(bvt);bvt=setTimeout(()=>{if(U.tx?.trim().length>2&&cur()?.g==="bv")envoiV({d:[U.tx],w:1})},350)});
@@ -579,7 +586,7 @@ const pousseL=(Q,i,l,j)=>{(U.ps??=[]).push({p:U.cur,l,i,...(j?{j:1}:{})});pousse
 Object.assign(A,{
  xgo(){const g=X().g;ajoute(Z.S.gn);const o=st(g);if(g==="bingo"){X().bingo={c:o.c,it:mix(BINGO[o.th]).slice(0,o.c*o.c),ok:[]};U={};Z.S.v=g;return}
   if(g==="miss"){const M=X().miss={pile:[],j:(o.nm.length>1?o.nm:["Toi"]).map(n=>({n,s:0,r:0,m:[]}))};M.j.forEach(p=>{for(let k=0;k<3;k++)p.m.push(tireM(M))});U={};Z.S.v=g;return}
-  lance(g,dep(g,o),g==="mx"?[{k:"hum",n:"Toi"}]:places(g,o,o.h))},
+  if(coop(g)&&o.nm.length<3)return;lance(g,dep(g,coop(g)?{...o,n:o.nm.length}:o),coop(g)?o.nm.map(n=>({k:"hum",n})):g==="mx"?[{k:"hum",n:"Toi"}]:places(g,o,o.h))},
  xnew(){const g=Z.S.v;if(["bingo","miss"].includes(g)&&!U.sur){U.sur=1;return}const Q=X()[g],B=X().lob;X().g=g;if(Q?.net&&B?.host){B.on=false;B.seats=Q.seats.filter((s,i)=>s.k!=="bot"&&!Q.T.off?.includes?.(i));X()[g]=null;U={};Z.S.v="xlob";Net.etat();return}X()[g]=null;U={};Z.S.v="xset"},
  xdic(){U.derr=0;X().dd=0},
  xvu(){const Q=cur();Q.seen=tourne(Q);const d=U.z;U={z:d}},xsuite(){joue(Math.max(0,moi(cur())),{go:1});return 1},
@@ -623,7 +630,7 @@ Object.assign(A,{
  treg(){const B=X().lob;if(jeuT(B)){Object.assign(Z.S.set,{g:B.g,mode:"new",hl:0});Z.S.v="setup"}else if(B.g==="bv")A.bvreg();else{X().g=B.g;Z.S.v="xset"}},
  tfin(){if(!sur()){U.sur2=Date.now();return}U.sur2=0;encore()},tquit(){if(!sur()){U.sur2=Date.now();return}U.sur2=0;A.xquit()},
  xmix(){const B=X().lob;B.seats.push(B.seats.splice(1,1)[0]);Net.etat()},
- xstart(){const B=X().lob;if(jeuT(B)){if(B.seats.length<TB.min({...Z.S.set,g:B.g}))return 1;U={};TB.lance(B,X().id);B.on=true;parti="";Net.etat();return}const o=st(B.g);if(B.g==="bv"){demarre(B,o);return}if(B.g==="mx"&&B.seats.length<2)return 1;const b=[...BOTS[B.g]||[]],seats=B.seats.map(s=>({...s}));while(seats.length<placeT(B))seats.push({k:"bot",n:b.shift()||"Robot"});lance(B.g,dep(B.g,{...o,n:seats.length}),seats,{code:B.code,host:true,me:seats.findIndex(s=>s.id===X().id)});B.on=true;Net.etat()},
+ xstart(){const B=X().lob;if(jeuT(B)){if(B.seats.length<TB.min({...Z.S.set,g:B.g}))return 1;U={};TB.lance(B,X().id);B.on=true;parti="";Net.etat();return}const o=st(B.g);if(B.g==="bv"){demarre(B,o);return}if(B.g==="mx"&&B.seats.length<2||coop(B.g)&&B.seats.length<3)return 1;const b=[...BOTS[B.g]||[]],seats=B.seats.map(s=>({...s}));while(seats.length<placeT(B))seats.push({k:"bot",n:b.shift()||"Robot"});lance(B.g,dep(B.g,{...o,n:seats.length}),seats,{code:B.code,host:true,me:seats.findIndex(s=>s.id===X().id)});B.on=true;Net.etat()},
  xjoin(){const c=salle(Z.S.set.code);if(!c||!X().nom)return 1;if(X().lob&&X().lob.code!==c)partT();X().lob={code:c,host:false,seats:[]};Net.ouvre(c,false);wake();Z.S.v="xlob"},
  xquit(){partT();Net.ferme()},
  ...bvA});
@@ -636,6 +643,7 @@ let bsc={x:0,y:0};document.addEventListener("scroll",e=>{if(e.target.id==="xbw")
 
 // ============================== LIAISONS AVEC LE RESTE DU SITE ==============================
 ZTUTO.pose(Z,{X,carte,larg,rouge,raison,go,jouer(){const o=X().set.coin={...st("coin"),aide:1};X().g="coin";if(X().coin?.T&&X().coin.T.ph!=="over"||X().lob){Z.S.v="xset";return}lance("coin",dep("coin",o),places("coin",o,1))}});
+SO.ecrans({V,A,esc,top,hold,go,cur,hum,cover,ligneNet,joue,pl,liste,sur,st,get U(){return U},set U(x){U=x}});
 return{ids:IDS,vues:[...IDS,"xset","xlob","xtuto"],salle,
  tient:()=>!!garde2(),
  // Une table de la veille est oubliée à l'ouverture
@@ -643,12 +651,12 @@ return{ids:IDS,vues:[...IDS,"xset","xlob","xtuto"],salle,
  ouvre(g){X().g=g;U={};if(garde2()&&DEF[g].tel)X().set[g]={...st(g),tel:"new"};const Q=X()[g];if(["bingo","miss"].includes(g)&&Q)Z.S.v=g;else Z.S.v="xset"},
  theme:v=>v==="bv"||v==="xlob"&&X().lob?.g==="bv"?"blind":IDS.includes(v)?v:v==="xlob"?X().lob?.g||"coin":v==="xtuto"?"coin":X().g,
  opt(v,k){const[,g,c]=k.split("."),o=st(g);o[c]=/^\d+$/.test(v)?+v:v;if(c==="n"&&o.tel!=="new")o.nm.length=Math.min(o.nm.length,o.n);X().set[g]=o},
- cle:()=>{const Q=cur(),T=Q?.T;return[X().g,Z.S.v==="xlob"?"l":Z.S.v==="xtuto"?"t"+X().tu?.c+"."+X().tu?.e:"",T&&["coin","pim"].includes(Q.g)?[T.d||T.r,T.ph==="fin",T.ph==="over",cache(Q)].join():T?Q.g==="mx"?[T.ph,T.t,T.tr,U.pl].join():Q.g==="bv"?T.no+T.ph:Q.g==="che"?[T.ma,["finm","num","fin","over"].includes(T.ph)?T.ph:""].join():[T.ph==="over",cache(Q)].join():"",U.mj??""].join("/")},
+ cle:()=>{const Q=cur(),T=Q?.T;return[X().g,Z.S.v==="xlob"?"l":Z.S.v==="xtuto"?"t"+X().tu?.c+"."+X().tu?.e:"",T&&["coin","pim"].includes(Q.g)?[T.d||T.r,T.ph==="fin",T.ph==="over",cache(Q)].join():T?SO.E[Q.g]?[coop(Q.g)?T.r+T.ph:"",T.ph==="over",Q.g==="mine"&&cache(Q)].join():Q.g==="mx"?[T.ph,T.t,T.tr,U.pl].join():Q.g==="bv"?T.no+T.ph:Q.g==="che"?[T.ma,["finm","num","fin","over"].includes(T.ph)?T.ph:""].join():[T.ph==="over",cache(Q)].join():"",U.mj??""].join("/")},
  reprises(){const o=[],x=X();for(const g of IDS)if(x[g]&&(["bingo","miss"].includes(g)||x[g].T&&x[g].T.ph!=="over"))o.push(["xr",NG[g]+(x[g].net?", table "+x[g].net.code:""),g]);if(x.lob&&!x.lob.on)o.push(["xr","la table "+x.lob.code,"xlob"]);return o},
  voix:reglesV,musique,garde,creer,encore,valide,rendu,bas,ligne:d=>ligneT(d.tb),prenoms:()=>({l:st(X().g).nm,max:X().g==="miss"?8:maxi(X().g)}),
  tour(){const B=X().lob;if(B?.host&&B.on&&jeuT(B))TB.tour(B,X().id)},
  rejoindre:c=>`<div style="display:grid;gap:16px"><p>Table <b>${c}</b>. Donne ton prénom, les autres verront que tu arrives.</p>${inNom()}${goN("Rejoindre la partie","xjoin")}</div>`,
- apres(){const s=Z.S,Q=cur(),B=X().lob;musique();ecouteEnTrop();if(Q){const N=["scr","jr"].includes(Q.g);if(Q.g==="mx"&&(!Q.net||Q.net.host))X().mxv=Q.T.vu;if(Q.g==="che"&&(!Q.net||Q.net.host)){X().vuq=Q.T.vq;X().vum=Q.T.vm}if(N&&!L.charge()&&!U.derr)dico().then(()=>{if(cur())render()},()=>{U.derr=1;if(cur())render()});if(N&&U.ps?.some(x=>Q.T.b[x.p])){U.ps=[];U.cur=null}
+ apres(){const s=Z.S,Q=cur(),B=X().lob;musique();ecouteEnTrop();if(Q){const N=["scr","jr"].includes(Q.g);if(Q.g==="mx"&&(!Q.net||Q.net.host))X().mxv=Q.T.vu;if(coop(Q.g)&&(!Q.net||Q.net.host))X()[Q.g+"v"]=Q.T.vu;if(Q.g==="che"&&(!Q.net||Q.net.host)){X().vuq=Q.T.vq;X().vum=Q.T.vm}if(N&&!L.charge()&&!U.derr)dico().then(()=>{if(cur())render()},()=>{U.derr=1;if(cur())render()});if(N&&U.ps?.some(x=>Q.T.b[x.p])){U.ps=[];U.cur=null}
    const b=$("xbw");if(b&&U.zc){U.zc=0;const e=b.querySelector(".cur")||b.querySelectorAll("button")[(L.cfg(Q.T).N**2-1)/2];b.scrollLeft=e.offsetLeft-b.offsetLeft-b.clientWidth/2;b.scrollTop=e.offsetTop-b.offsetTop-b.clientHeight/2}else if(b&&(bsc.x||bsc.y)&&U.z){b.scrollLeft=bsc.x;b.scrollTop=bsc.y}if(!(N&&!L.charge()))suite()}else clearTimeout(tm);
   // La partie avance : les autres téléphones suivent. Chacun envoie ses points quand ils changent
   if(jeuT(B)&&B.on){if(B.host){const t=JSON.stringify(TB.vue(B));if(t!==parti){parti=t;Net.etat()}}else{const x=TB.rapport(B),t=JSON.stringify([B.T?.code,x]);if(x&&t!==envoye){envoye=t;Net.agit(null,x)}}}
